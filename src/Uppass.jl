@@ -591,7 +591,7 @@ end;
 
 # THIS ONE IS DIFFERENT, as Cjik starts from j, leads to i and k
 # XXX old: THIS ONE IS THE SAME FORMULA, JUST ADD IN "j" instead of "i" as the thing to iterate over
-# (even putting in i 
+# (even putting in i <- unfinished comment from 2023)
 function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j; term1=Float64(0.0), term4=Float64(0.0))
 		""" # Original:
     @inbounds @simd for it=1:length(Cijk_rates_sub_i)
@@ -607,7 +607,9 @@ function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j,
     @inbounds @simd for it=1:length(Cjik_rates_sub_j)
 #    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
     	term4 += Cjik_rates_sub_j[it] * (tmp_u[Ci_sub_j[it]] * tmp_uE[Ck_sub_j[it]] + tmp_u[Ck_sub_j[it]] * tmp_uE[Ck_sub_j[it]])
-    end
+    	# Translation:
+    	# (see calling function)    	
+      end
     return term1, term4
 end;
 
@@ -875,6 +877,53 @@ parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD = (du,u,p,t) -> begin
 	
 		p.terms[2], p.terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i_t[i], p.p_TFs.Qji_vals_sub_j_t[i], u, p.p_TFs.Qi_sub_j[i]; term2=p.terms[2], term3=p.terms[3])
 		
+		# These formula are derived from the paper below.
+		# The way of setting it up I'm using is "highly evolved" (all the v5, v7,
+		# etc. are speed improvements; v12 was for changing-through-time 
+		# distances & rates etc.)
+		# 
+		# v7 realized that we could get a speedup by looping through the 
+		# Qmat table once for terms 2 & 3, and
+		# through the Cmat table once (I thought) for terms 1 & 4,
+		# rather than doing multiple loops.
+		# term4 was always the most complex, so I am going through it with 
+		# a fine-toothed comb
+		# 
+		# inbounds and simd are also Julia speedups
+		# 
+		# Freyman & Hohna 2018, SysBio, p. 7, eqn 6
+		# Case 1:
+		# term1 = sum(lambda_ijk over all j and k) (ie prob of 
+		#         character change at speciation; negative of this term 
+		#         is prob of no change)
+		# term2 - sum(Qij where i != j), ie prob of anagenetic change
+		#         (negative of this term is prob of no change)
+		# mu_vals = rate of extinction for state i
+		#         (negative of this term is prob of no extinction)
+		# u[i] = current value of D[i] (prob of tip tree+characters descending from
+		#        an instantaneous point on the tree when state at that point is i)
+		# 
+		# Case 2: 
+		# term3 = sum(Qij where i != j), ie prob of anagenetic change
+		#
+		# Case 3 & 4:
+		# term4 = 
+		# sum_over_all_k_j(
+		#   lambda_jik over all j and k (NOTE: *not* lambda_ijk)
+		#      * 
+		#   D_subNj(t), meaning u[j]
+		#      * 
+		#   E_subk(t), meaning uE[k]
+		#	)
+		#     +
+		# sum_over_all_k_j(
+		#   lambda_jki over all j and k (NOTE: *not* lambda_ijk nor lambda_jik)
+		#      * 
+		#   D_subNj(t), meaning u[j]
+		#      * 
+		#   E_subk(t), meaning uE[k]
+		#	)
+		# 
 		du[i] = -(p.terms[1] + p.terms[2] + p.params.mu_vals_t[i])*u[i] + p.terms[3] + p.terms[4]
   end
 end
