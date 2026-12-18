@@ -612,7 +612,7 @@ function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j,
     	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
     end
 		"""
-    @inbounds @simd for it=1:length(Cijk_rates_sub_i)
+    @inbounds for it=1:length(Cijk_rates_sub_i)
     	term1 += Cijk_rates_sub_i[it]
     end
 
