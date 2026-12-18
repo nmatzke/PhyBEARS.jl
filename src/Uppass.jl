@@ -612,12 +612,12 @@ function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j,
     	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
     end
 		"""
-    @inbounds for it=1:length(Cijk_rates_sub_i)
+    @inbounds @simd for it=1:length(Cijk_rates_sub_i)
     	term1 += Cijk_rates_sub_i[it]
     end
 
 		# For a given "j", "it" goes through all the hits
-    @inbounds @simd for it=1:length(Cjik_rates_sub_j)
+    @inbounds for it=1:length(Cjik_rates_sub_j)
 #    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
     	#term4 += Cjik_rates_sub_j[it] * (tmp_u[Ci_sub_j[it]] * tmp_uE[Ck_sub_j[it]] + tmp_u[Ck_sub_j[it]] * tmp_uE[Ck_sub_j[it]])
     	term4 += Cjik_rates_sub_j[it] * (tmp_u[Ci_sub_j[it]] * tmp_uE[Ck_sub_j[it]] + tmp_u[Ci_sub_k[it]] * tmp_uE[Cj_sub_k[it]])
