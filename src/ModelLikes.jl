@@ -815,9 +815,10 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 	Cj_sub_k         = Vector{Vector{Int64}}(undef, n)
 	Ck_sub_k         = Vector{Vector{Int64}}(undef, n)
 
-	term1_vec         = Vector{Vector{Float64}}(undef, n)
-	term4_vec         = Vector{Vector{Float64}}(undef, n)
-	r_ui         = Vector{Vector{Float64}}(undef, 1) # holder for u (Ds) * rate
+	# Intermediate calculations for term1, term4 of ClaSSE Ds
+	term1_vec         = Vector{Float64}(undef, n)
+	term4_vec         = Vector{Float64}(undef, n)
+	r_ui         = Vector{Float64}(undef, 1) # holder for u (Ds) * rate
 	term1_vec .= 0.0
 	term4_vec .= 0.0
 	r_ui .= 0.0

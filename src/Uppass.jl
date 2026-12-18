@@ -1313,8 +1313,10 @@ function nodeOp_Cmat_uppass_v7!(res, current_nodeIndex, trdf, p_Ds_v7, solver_op
 		# BGB's "relative_probs_of_each_state_at_branch_bottom_below_node_UPPASS"
 		# Multiply by saved likelihood at the node to make very small (may avoid scaling issues)
 		u0 = probs_at_branch_bottom = res.uppass_probs_at_each_nodeIndex_branchBot[current_nodeIndex] .+ 0.0
-		time_start = tree_height - trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]]
-		time_end = tree_height - trdf.node_age[current_nodeIndex]
+		#time_start = tree_height - trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]]
+		#time_end = tree_height - trdf.node_age[current_nodeIndex]
+		time_start = trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]] # older
+		time_end = trdf.node_age[current_nodeIndex] # younger
 		tspan = [time_start, time_end]
 		
 		# Uses parameterized_ClaSSE_Ds_v7
