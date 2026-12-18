@@ -859,6 +859,11 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 		Cjik_rates_sub_j[i] = Carray.Cijk_rates[Carray.Carray_jvals .== i]	# list of Cijk rates lists for anc==i
 		Cjik_rates_sub_j_t[i] = Carray.Cijk_rates[Carray.Carray_jvals .== i]	# list of Cijk rates lists for anc==i
 
+		# 2026-12-17_AI suggests:
+		Ckij_rates_sub_k[i] = Carray.Cijk_rates[Carray.Carray_kvals .== i]
+		Ckij_rates_sub_k_t[i] = Carray.Cijk_rates[Carray.Carray_kvals .== i]
+
+
 	end
 
 
