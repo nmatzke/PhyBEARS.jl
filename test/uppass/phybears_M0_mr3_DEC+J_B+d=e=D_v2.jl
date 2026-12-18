@@ -201,6 +201,7 @@ botlikes = res.likes_at_each_nodeIndex_branchBot[1]
 current_nodeIndex = 1
 solver_options.abstol = 1.0e-12
 solver_options.reltol = 1.0e-12
+solver_options.solver = Vern9()
 tspan =  [tr.edge[1].length, 0]
 #tspan =  [0, tr.edge[1].length]
 u0 = botlikes
