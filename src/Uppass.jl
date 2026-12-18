@@ -49,7 +49,7 @@ using PhyBEARS.TimeDep	# for update_QC_mats_time_t!
 print("...done.\n")
 
 
-export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!
+export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!, calc_Cijk_terms_FWD!
 
 # Don't export:
 # not used:
@@ -537,16 +537,22 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
   psi = p.params.psi_vals
 
 	uE = p.sol_Es_v5(t)
-	terms = Vector{Float64}(undef, 4)
-  @inbounds @simd for i in 1:n  # Really, you are going through ancestral states "j" here, 
+	terms = p.terms
+	terms .= 0.0
+	
+	# Update terms1_vec, terms4_vec, each has length n states
+	# Single flat pass over the 65,253 Cijk rows
+	term1_vec = p.p_TFs.term1_vec
+	term4_vec = p.p_TFs.term4_vec
+	calc_Cijk_terms_FWD!(p, u, uE)
+	
+	# THEN go through the nstates states once to update du
+  @inbounds for i in 1:n  # Really, you are going through ancestral states "j" here, 
   															# as you are moving fwd in time from j to i
 		terms .= 0.0
-
-		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], p.p_TFs.Ckij_rates_sub_k[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])
-	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
-		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
+		du[i] = -(term1_vec[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + term4_vec[4]
   end
 end
 
@@ -598,6 +604,27 @@ function sum_Qij_vals_inbounds_simd_FWD(Qij_vals_sub_i, Qji_vals_sub_j, tmp_u, Q
 end;
 
 
+# Single flat pass over the 65,253 Cijk rows
+# (called by parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD)
+function calc_Cijk_terms_FWD!(p, u, uE)
+	@inbounds for Crow in eachindex(p.params.Cijk_vals)
+		i = p.p_indices.Carray_ivals[Crow]
+		j = p.p_indices.Carray_jvals[Crow]
+		k = p.p_indices.Carray_kvals[Crow]
+		# rate = p.params.Cijk_vals[Crow]
+		
+		# Outgoing cladogenetic loss rate for state i
+		term1_vec[i] += p.params.Cijk_vals[Crow]
+		
+		# Incoming cladogenetic flux into daughter states j and k
+		#r_ui = rate * u[i]
+		p.p_TFs.r_ui = p.params.Cijk_vals[Crow] * u[i]
+		term4_vec[j] += p.p_TFs.r_ui * uE[k]
+		term4_vec[k] += p.p_TFs.r_ui * uE[j]
+	end
+	return nothing
+end
+ 
 
 
 # THIS ONE IS DIFFERENT, as Cjik starts from j, leads to i and k
