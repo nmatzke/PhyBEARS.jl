@@ -607,6 +607,8 @@ end;
 # Single flat pass over the 65,253 Cijk rows
 # (called by parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD)
 function calc_Cijk_terms_FWD!(p, u, uE)
+	term1_vec = p.p_TFs.term1_vec
+	term4_vec = p.p_TFs.term4_vec
 	@inbounds for Crow in eachindex(p.params.Cijk_vals)
 		i = p.p_indices.Carray_ivals[Crow]
 		j = p.p_indices.Carray_jvals[Crow]
