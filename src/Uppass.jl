@@ -195,6 +195,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums_FWD3 = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
 #  Qij_vals = p.params.Qij_vals
 #  Cijk_vals = p.params.Cijk_vals
 	
@@ -242,7 +243,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums_FWD3 = (du,u,p,t) -> begin
 	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
-		du[i] = -1 * (-(terms[1] + terms[2] + mu[i])*u[i] + terms[3] + terms[4])
+		du[i] = -1 * (-(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4])
   end
 end
 
@@ -253,6 +254,8 @@ calcDs_4states2 = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
+
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -272,7 +275,7 @@ calcDs_4states2 = (du,u,p,t) -> begin
   @inbounds for i in 1:n
 		# Calculation of "D" (likelihood of tip data)
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
-		du[i] = -(sum(Cijk_vals[Carray_jvals .== i]) + sum(Qij_vals[Qarray_jvals .== i]) + mu[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_jvals .== i]) + sum(Qij_vals[Qarray_jvals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
 			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) #+ 	# case 2	
 			#(sum(Cijk_vals[Carray_ivals .== i] .*                                               # case 34: change + eventual extinction
 			#	 (u[(Carray_kvals[Carray_ivals .== i])].*uE[Carray_jvals[Carray_ivals .== i]] 
@@ -286,6 +289,7 @@ calcDs_4states2A = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -308,7 +312,7 @@ calcDs_4states2A = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -329,6 +333,7 @@ calcDs_4states2B = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -351,7 +356,7 @@ calcDs_4states2B = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -376,6 +381,7 @@ calcDs_4states2C = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -398,7 +404,7 @@ calcDs_4states2C = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -426,6 +432,7 @@ calcDs_4states2D = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -448,7 +455,7 @@ calcDs_4states2D = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[j] = -(sum(Cijk_vals[Carray_ivals .== j]) + sum(Qij_vals[Qarray_ivals .== j]) + mu[j])*u[j] +  # case 1: no event
+		du[j] = -(sum(Cijk_vals[Carray_ivals .== j]) + sum(Qij_vals[Qarray_ivals .== j]) + mu[j] + psi[j])*u[j] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -475,6 +482,7 @@ calcDs_4states2D_print = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -498,7 +506,7 @@ calcDs_4states2D_print = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[j] = -(sum(Cijk_vals[Carray_ivals .== j]) + sum(Qij_vals[Qarray_ivals .== j]) + mu[j])*u[j] +  # case 1: no event
+		du[j] = -(sum(Cijk_vals[Carray_ivals .== j]) + sum(Qij_vals[Qarray_ivals .== j]) + mu[j] + psi[j])*u[j] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -526,6 +534,8 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
+
 	uE = p.sol_Es_v5(t)
 	terms = Vector{Float64}(undef, 4)
   @inbounds @simd for i in 1:n  # Really, you are going through ancestral states "j" here, 
@@ -536,7 +546,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
 	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
-		du[i] = -(terms[1] + terms[2] + mu[i])*u[i] + terms[3] + terms[4]
+		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
   end
 end
 
@@ -546,6 +556,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
 	uE = p.sol_Es_v5(t)
 	terms = Vector{Float64}(undef, 4)
   @inbounds @simd for i in 1:n  # Really, you are going through ancestral states "j" here, 
@@ -556,7 +567,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
 	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
-		du[i] = -(terms[1] + terms[2] + mu[i])*u[i] + terms[3] + terms[4]
+		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
   end
   return du
 end
@@ -627,6 +638,7 @@ calcDs_4states2E = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -649,7 +661,7 @@ calcDs_4states2E = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -676,6 +688,7 @@ calcDs_4states2F = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -698,7 +711,7 @@ calcDs_4states2F = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -726,6 +739,7 @@ calcDs_4states2G = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
+  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -748,7 +762,7 @@ calcDs_4states2G = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -778,6 +792,7 @@ calcDs_4states3 = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.mu_vals
+  psi = p.psi_vals
   Qij_vals = p.Qij_vals
   Cijk_vals = p.Cijk_vals
 	
@@ -798,7 +813,7 @@ calcDs_4states3 = (du,u,p,t) -> begin
 		# Calculation of "D" (likelihood of tip data)
 		#du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 
-		du[i] = -(sum(Cijk_vals[Carray_jvals .== i]) + sum(Qij_vals[Qarray_jvals .== i]) + mu[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_jvals .== i]) + sum(Qij_vals[Qarray_jvals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
 			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) #+ 	# case 2	
 			#(sum(Cijk_vals[Carray_ivals .== i] .*                                               # case 34: change + eventual extinction
 			#	 (u[(Carray_kvals[Carray_ivals .== i])].*uE[Carray_jvals[Carray_ivals .== i]] 
