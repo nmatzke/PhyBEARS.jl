@@ -206,16 +206,17 @@ tspan =  [tr.edge[1].length, 0]
 #tspan =  [0, tr.edge[1].length]
 u0 = botlikes
 (tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time) = branchOp_ClaSSE_Ds_v7_FWD(current_nodeIndex, res; u0, tspan, p_Ds_v7, solver_options=solver_options);
-tiplikes_from_botlikes1a = sol_Ds(tr.edge[1].length)
-tiplikes_from_botlikes1a_normed = tiplikes_from_botlikes1a ./ sum(tiplikes_from_botlikes1a)
+tiplikes_from_botlikes_tmp0a = sol_Ds(0)
+tiplikes_from_botlikes_tmp0a_normed = tiplikes_from_botlikes_tmp0a ./ sum(tiplikes_from_botlikes_tmp0a)
 
 
 u0 = botlikes ./ sum(botlikes)
 (tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time) = branchOp_ClaSSE_Ds_v7_FWD(current_nodeIndex, res; u0, tspan, p_Ds_v7, solver_options=solver_options);
-tiplikes_from_botlikes1b = sol_Ds(tr.edge[1].length)
-tiplikes_from_botlikes1a_normed = tiplikes_from_botlikes1b ./ sum(tiplikes_from_botlikes1b)
+tiplikes_from_botlikes_tmp0b = sol_Ds(tr.edge[1].length)
+tiplikes_from_botlikes_tmp0b_normed = tiplikes_from_botlikes_tmp0b ./ sum(tiplikes_from_botlikes_tmp0b)
 
-
+# Changed, ignore
+"""
 #######################################################
 include(expanduser("/GitHub/PhyBEARS.jl/test/uppass/uppass_tmp1.jl"))
 u0 = botlikes
@@ -263,8 +264,61 @@ tiplikes_from_botlikes_tmp3b_normed = tiplikes_from_botlikes_tmp3b ./ sum(tiplik
 Rcbind(tiplikes_from_botlikes_tmp3a[1:10], tiplikes_from_botlikes_tmp3b[1:10])
 Rcbind(tiplikes_from_botlikes_tmp3a_normed[1:10], tiplikes_from_botlikes_tmp3b_normed[1:10])
 #######################################################
+"""
+#######################################################
+include(expanduser("/GitHub/PhyBEARS.jl/test/uppass/uppass_tmp4.jl"))
+u0 = botlikes
+(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time) = branchOp_ClaSSE_Ds_v7_FWD_tmp4(current_nodeIndex, res; u0, tspan, p_Ds_v7, solver_options=solver_options);
+tiplikes_from_botlikes_tmp4a = sol_Ds(0)
+tiplikes_from_botlikes_tmp4a_normed = tiplikes_from_botlikes_tmp4a ./ sum(tiplikes_from_botlikes_tmp4a)
 
+u0 = botlikes ./ sum(botlikes)
+(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time) = branchOp_ClaSSE_Ds_v7_FWD_tmp4(current_nodeIndex, res; u0, tspan, p_Ds_v7, solver_options=solver_options);
+tiplikes_from_botlikes_tmp4b = sol_Ds(0)
+tiplikes_from_botlikes_tmp4b_normed = tiplikes_from_botlikes_tmp4b ./ sum(tiplikes_from_botlikes_tmp4b)
+
+Rcbind(tiplikes_from_botlikes_tmp4a[1:10], tiplikes_from_botlikes_tmp4b[1:10])
+Rcbind(tiplikes_from_botlikes_tmp4a_normed[1:10], tiplikes_from_botlikes_tmp4b_normed[1:10])
+#######################################################
+
+#######################################################
+include(expanduser("/GitHub/PhyBEARS.jl/test/uppass/uppass_tmp5.jl"))
+u0 = botlikes
+(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time) = branchOp_ClaSSE_Ds_v7_FWD_tmp5(current_nodeIndex, res; u0, tspan, p_Ds_v7, solver_options=solver_options);
+tiplikes_from_botlikes_tmp5a = sol_Ds(0)
+tiplikes_from_botlikes_tmp5a_normed = tiplikes_from_botlikes_tmp5a ./ sum(tiplikes_from_botlikes_tmp5a)
+
+u0 = botlikes ./ sum(botlikes)
+(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time) = branchOp_ClaSSE_Ds_v7_FWD_tmp5(current_nodeIndex, res; u0, tspan, p_Ds_v7, solver_options=solver_options);
+tiplikes_from_botlikes_tmp5b = sol_Ds(0)
+tiplikes_from_botlikes_tmp5b_normed = tiplikes_from_botlikes_tmp5b ./ sum(tiplikes_from_botlikes_tmp5b)
+
+Rcbind(tiplikes_from_botlikes_tmp5a[1:10], tiplikes_from_botlikes_tmp5b[1:10])
+Rcbind(tiplikes_from_botlikes_tmp5a_normed[1:10], tiplikes_from_botlikes_tmp5b_normed[1:10])
+#######################################################
+
+
+Rcbind(tiplikes_from_botlikes_tmp0a[1:10], 
+tiplikes_from_botlikes_tmp0b[1:10], 
+tiplikes_from_botlikes_tmp0a_normed[1:10], tiplikes_from_botlikes_tmp0b_normed[1:10])
 Rcbind(tiplikes_from_botlikes_tmp1a[1:10], 
+tiplikes_from_botlikes_tmp1b[1:10], 
+tiplikes_from_botlikes_tmp1a_normed[1:10], tiplikes_from_botlikes_tmp1b_normed[1:10])
+Rcbind(tiplikes_from_botlikes_tmp2a[1:10], 
+tiplikes_from_botlikes_tmp2b[1:10], 
+tiplikes_from_botlikes_tmp2a_normed[1:10], tiplikes_from_botlikes_tmp2b_normed[1:10])
+Rcbind(tiplikes_from_botlikes_tmp3a[1:10],
+tiplikes_from_botlikes_tmp3b[1:10],
+tiplikes_from_botlikes_tmp3a_normed[1:10], tiplikes_from_botlikes_tmp3b_normed[1:10])
+Rcbind(tiplikes_from_botlikes_tmp4a[1:10], 
+tiplikes_from_botlikes_tmp4b[1:10],
+tiplikes_from_botlikes_tmp4a_normed[1:10], tiplikes_from_botlikes_tmp4b_normed[1:10])
+
+
+x=Rcbind(tiplikes_from_botlikes_tmp0a[1:10], 
+tiplikes_from_botlikes_tmp0b[1:10], 
+tiplikes_from_botlikes_tmp0a_normed[1:10], tiplikes_from_botlikes_tmp0b_normed[1:10],
+tiplikes_from_botlikes_tmp1a[1:10], 
 tiplikes_from_botlikes_tmp1b[1:10], 
 tiplikes_from_botlikes_tmp1a_normed[1:10], tiplikes_from_botlikes_tmp1b_normed[1:10],
 tiplikes_from_botlikes_tmp2a[1:10], 
@@ -272,9 +326,35 @@ tiplikes_from_botlikes_tmp2b[1:10],
 tiplikes_from_botlikes_tmp2a_normed[1:10], tiplikes_from_botlikes_tmp2b_normed[1:10], 
 tiplikes_from_botlikes_tmp3a[1:10], 
 tiplikes_from_botlikes_tmp3b[1:10],
-tiplikes_from_botlikes_tmp3a_normed[1:10], tiplikes_from_botlikes_tmp3b_normed[1:10])
+tiplikes_from_botlikes_tmp3a_normed[1:10], tiplikes_from_botlikes_tmp3b_normed[1:10],
+tiplikes_from_botlikes_tmp4a[1:10], 
+tiplikes_from_botlikes_tmp4b[1:10],
+tiplikes_from_botlikes_tmp4a_normed[1:10], tiplikes_from_botlikes_tmp4b_normed[1:10],
+tiplikes_from_botlikes_tmp5a[1:10], 
+tiplikes_from_botlikes_tmp5b[1:10],
+tiplikes_from_botlikes_tmp5a_normed[1:10], tiplikes_from_botlikes_tmp5b_normed[1:10]);
+
+x[:,1:10]
+x[:,11:20]
 
 
+
+Rcbind(tiplikes_from_botlikes_tmp0a[1:10], 
+tiplikes_from_botlikes_tmp0b[1:10], 
+tiplikes_from_botlikes_tmp0a_normed[1:10], tiplikes_from_botlikes_tmp0b_normed[1:10],
+tiplikes_from_botlikes_tmp4a[1:10], 
+tiplikes_from_botlikes_tmp4b[1:10],
+tiplikes_from_botlikes_tmp4a_normed[1:10], tiplikes_from_botlikes_tmp4b_normed[1:10],
+tiplikes_from_botlikes_tmp5a[1:10], 
+tiplikes_from_botlikes_tmp5b[1:10],
+tiplikes_from_botlikes_tmp5a_normed[1:10], tiplikes_from_botlikes_tmp5b_normed[1:10])
+
+
+Rcbind(tiplikes_from_botlikes_tmp0a[1:10], 
+tiplikes_from_botlikes_tmp4a[1:10], 
+tiplikes_from_botlikes_tmp5a[1:10], 
+tiplikes_from_botlikes_tmp5b[1:10],
+tiplikes_from_botlikes_tmp5a_normed[1:10], tiplikes_from_botlikes_tmp5b_normed[1:10])
 
 
 # Output the updated res to a series of .Rdata objects that can be read in R

@@ -49,7 +49,7 @@ using PhyBEARS.TimeDep	# for update_QC_mats_time_t!
 print("...done.\n")
 
 
-export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!, calc_Cijk_terms_FWD!
+export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, calc_Cijk_terms_FWD!, calc_Qij_terms_FWD!
 
 # Don't export:
 # not used:
@@ -156,7 +156,7 @@ function branchOp_ClaSSE_Ds_v7_FWD(current_nodeIndex, res; u0, tspan, p_Ds_v7, s
 	
 #	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums_FWD, deepcopy(u0), tspan, p_Ds_v7)
 #	prob_Ds_v7 = DifferentialEquations.ODEProblem(calcDs_4states2D, deepcopy(u0), tspan, p_Ds_v7)
-	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, deepcopy(u0), tspan, p_Ds_v7)
+	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, deepcopy(u0), tspan, p_Ds_v7)
 
 	#sol_Ds = solve(prob_Ds_v7, solver_options.solver, dense=false, save_start=false, save_end=true, save_everystep=false, abstol=solver_options.abstol, reltol=solver_options.reltol)
 	
@@ -528,9 +528,8 @@ calcDs_4states2D_print = (du,u,p,t) -> begin
 end
 
 
-
+# 2026 fixed version
 parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
-
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
@@ -542,22 +541,113 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
 	
 	# Update terms1_vec, terms4_vec, each has length n states
 	# Single flat pass over the 65,253 Cijk rows
+	# (sparse cladogenesis table, ijk merged with ikj)
 	calc_Cijk_terms_FWD!(p, u, uE)
 	term1_vec = p.p_TFs.term1_vec
 	term4_vec = p.p_TFs.term4_vec
-	
-	# THEN go through the nstates states once to update du
-  @inbounds for i in 1:n  # Really, you are going through ancestral states "j" here, 
+
+	# 2. Single flat pass over the sparse Qij table
+  calc_Qij_terms_FWD!(
+        term2_vec, term3_vec,
+        p.p_indices.Qarray_ivals,
+        p.p_indices.Qarray_jvals,
+        p.params.Qij_vals,
+        u)	
+  term2_vec = p.p_TFs.term2_vec
+	term3_vec = p.p_TFs.term3_vec
+
+    # 3. Pure contiguous vector update 
+    # (now 100% safe and fast with @inbounds @simd)
+    @inbounds @simd for i in 1:n
+    	# We need the extra minus in the front, 
+    	# as our uppass timesteps are negative
+      du[i] = -(-(term1_vec[i] + term2_vec[i] + mu[i] + psi[i]) * u[i] + term3_vec[i] + term4_vec[i])
+    end
+end
+
+
+
+# Single flat pass over the 65,253 Cijk rows
+# (called by parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD)
+function calc_Cijk_terms_FWD!(p, u, uE)
+	# zero out the terms
+	fill!(p.p_TFs.term1_vec, 0.0)
+	fill!(p.p_TFs.term4_vec, 0.0)
+	@inbounds for Crow in eachindex(p.params.Cijk_rates)
+		j = p.p_indices.Carray_jvals[Crow]
+		k = p.p_indices.Carray_kvals[Crow]
+		# rate = p.params.Cijk_vals[Crow]
+		
+		# Outgoing cladogenetic loss rate for state i
+		p.p_TFs.term1_vec[i] += p.params.Cijk_rates[Crow]
+		
+		# Incoming cladogenetic flux into daughter states j and k
+		#r_ui = rate * u[i]
+		p.p_TFs.r_ui[1] = p.params.Cijk_rates[Crow] * u[i]
+		p.p_TFs.term4_vec[j] += p.p_TFs.r_ui[1] * uE[k]
+		p.p_TFs.term4_vec[k] += p.p_TFs.r_ui[1] * uE[j]
+	end
+	return nothing
+end
+
+
+function calc_Qij_terms_FWD!(p, u)
+    # Declaring variables
+    #term2_vec::Vector{Float64},
+    #term3_vec::Vector{Float64},
+    #Qivals::Vector{Int64},
+    #Qjvals::Vector{Int64},
+    #Qrates::Vector{Float64},
+    #u::Vector{Float64}
+    
+    Q_ivals = p.p_indices.Qarray_ivals
+    Q_jvals = p.p_indices.Qarray_jvals
+    Q_rates = p.params.Qij_vals
+    # zero out the terms
+    fill!(p.p_TFs.term2_vec, 0.0)
+    fill!(p.p_TFs.term3_vec, 0.0)
+		
+		# Don't simd
+    @inbounds for Qrow in eachindex(Qrates)
+        i = Q_ivals[Qrow]
+        j = Q_jvals[Qrow]
+        q = Q_rates[Qrow]
+
+        # Outgoing anagenetic loss rate from state i
+        p.p_TFs.term2_vec[i] += q
+
+        # Incoming anagenetic flux from i -> j
+        p.p_TFs.term3_vec[j] += q * u[i]
+    end
+    return nothing
+end
+
+
+
+# 2023 version, with 2026 playing
+parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD = (du,u,p,t) -> begin
+
+  # Possibly varying parameters
+  n = p.n
+  mu = p.params.mu_vals
+  psi = p.params.psi_vals
+
+	uE = p.sol_Es_v5(t)
+	terms = Vector{Float64}(undef, 4)
+  @inbounds @simd for i in 1:n  # Really, you are going through ancestral states "j" here, 
   															# as you are moving fwd in time from j to i
 		terms .= 0.0
+
+		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])
+	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
-		du[i] = -(term1_vec[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + term4_vec[4]
+		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
   end
 end
 
 
-parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
+parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
 
   # Possibly varying parameters
   n = p.n
@@ -569,7 +659,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
   															# as you are moving fwd in time from j to i
 		terms .= 0.0
 
-		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], p.p_TFs.Ckij_rates_sub_k[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])
+		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i]; term1=terms[1], term4=terms[4])
 	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
@@ -604,31 +694,6 @@ function sum_Qij_vals_inbounds_simd_FWD(Qij_vals_sub_i, Qji_vals_sub_j, tmp_u, Q
 end;
 
 
-# Single flat pass over the 65,253 Cijk rows
-# (called by parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD)
-function calc_Cijk_terms_FWD!(p, u, uE)
-	p.p_TFs.term1_vec .= 0.0
-	p.p_TFs.term4_vec .= 0.0
-	term1_vec = p.p_TFs.term1_vec
-	term4_vec = p.p_TFs.term4_vec
-	@inbounds for Crow in eachindex(p.params.Cijk_vals)
-		i = p.p_indices.Carray_ivals[Crow]
-		j = p.p_indices.Carray_jvals[Crow]
-		k = p.p_indices.Carray_kvals[Crow]
-		# rate = p.params.Cijk_vals[Crow]
-		
-		# Outgoing cladogenetic loss rate for state i
-		term1_vec[i] += p.params.Cijk_vals[Crow]
-		
-		# Incoming cladogenetic flux into daughter states j and k
-		#r_ui = rate * u[i]
-		p.p_TFs.r_ui[1] = p.params.Cijk_vals[Crow] * u[i]
-		term4_vec[j] += p.p_TFs.r_ui[1] * uE[k]
-		term4_vec[k] += p.p_TFs.r_ui[1] * uE[j]
-	end
-	return nothing
-end
- 
 
 
 # THIS ONE IS DIFFERENT, as Cjik starts from j, leads to i and k
@@ -648,7 +713,7 @@ function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j,
     end
 
 		# For a given "j", "it" goes through all the hits
-    @inbounds for it=1:length(Cjik_rates_sub_j)
+    @inbounds @simd for it=1:length(Cjik_rates_sub_j)
 #    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
     	#term4 += Cjik_rates_sub_j[it] * (tmp_u[Ci_sub_j[it]] * tmp_uE[Ck_sub_j[it]] + tmp_u[Ck_sub_j[it]] * tmp_uE[Ck_sub_j[it]])
     	term4 += Cjik_rates_sub_j[it] * (tmp_u[Ci_sub_j[it]] * tmp_uE[Ck_sub_j[it]] + tmp_u[Ci_sub_k[it]] * tmp_uE[Cj_sub_k[it]])
@@ -1319,8 +1384,8 @@ function nodeOp_Cmat_uppass_v7!(res, current_nodeIndex, trdf, p_Ds_v7, solver_op
 		u0 = probs_at_branch_bottom = res.uppass_probs_at_each_nodeIndex_branchBot[current_nodeIndex] .+ 0.0
 		#time_start = tree_height - trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]]
 		#time_end = tree_height - trdf.node_age[current_nodeIndex]
-		time_start = trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]] # older
-		time_end = trdf.node_age[current_nodeIndex] # younger
+		time_start = trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]]
+		time_end = trdf.node_age[current_nodeIndex]
 		tspan = [time_start, time_end]
 		
 		# Uses parameterized_ClaSSE_Ds_v7

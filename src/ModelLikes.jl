@@ -817,9 +817,13 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 
 	# Intermediate calculations for term1, term4 of ClaSSE Ds
 	term1_vec         = Vector{Float64}(undef, n)
+	term2_vec         = Vector{Float64}(undef, n)
+	term3_vec         = Vector{Float64}(undef, n)
 	term4_vec         = Vector{Float64}(undef, n)
 	r_ui         = Vector{Float64}(undef, 1) # holder for u (Ds) * rate
 	term1_vec .= 0.0
+	term2_vec .= 0.0
+	term3_vec .= 0.0
 	term4_vec .= 0.0
 	r_ui .= 0.0
 
@@ -883,7 +887,7 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 	
 	
 	# Inputs to the Es calculation
-	p_TFs = (Qi_eq_i=Qi_eq_i, Qj_eq_j=Qj_eq_j, Qi_eq_i_index=Qi_eq_i_index, Ci_eq_i=Ci_eq_i, Ci_eq_i_index=Ci_eq_i_index, Cj_eq_j=Cj_eq_j, Qi_sub_i=Qi_sub_i, Qj_sub_i=Qj_sub_i, Qi_sub_j=Qi_sub_j, Qij_vals_sub_i=Qij_vals_sub_i, Qij_vals_sub_i_t=Qij_vals_sub_i_t, Qji_vals_sub_j=Qji_vals_sub_j, Qji_vals_sub_j_t=Qji_vals_sub_j_t, Ci_sub_i=Ci_sub_i, Cj_sub_i=Cj_sub_i, Ck_sub_i=Ck_sub_i, Ci_sub_j=Ci_sub_j, Cj_sub_j=Cj_sub_j, Ck_sub_j=Ck_sub_j, Ci_sub_k=Ci_sub_k, Cj_sub_k=Cj_sub_k, Ck_sub_k=Ck_sub_k, Qij_singleNum_sub_i=Qij_singleNum_sub_i, Cij_singleNum_sub_i=Cij_singleNum_sub_i, Cik_singleNum_sub_i=Cik_singleNum_sub_i, Cijk_not_y_sub_i=Cijk_not_y_sub_i, Cijk_pair_sub_i=Cijk_pair_sub_i, Cijk_rates_sub_i=Cijk_rates_sub_i, Cijk_rates_sub_i_t=Cijk_rates_sub_i_t, Cjik_rates_sub_j=Cjik_rates_sub_j, Cjik_rates_sub_j_t=Cjik_rates_sub_j_t, Ckij_rates_sub_k=Ckij_rates_sub_k, Ckij_rates_sub_k_t=Ckij_rates_sub_k_t, term1_vec=term1_vec, term4_vec=term4_vec, r_ui=r_ui)
+	p_TFs = (Qi_eq_i=Qi_eq_i, Qj_eq_j=Qj_eq_j, Qi_eq_i_index=Qi_eq_i_index, Ci_eq_i=Ci_eq_i, Ci_eq_i_index=Ci_eq_i_index, Cj_eq_j=Cj_eq_j, Qi_sub_i=Qi_sub_i, Qj_sub_i=Qj_sub_i, Qi_sub_j=Qi_sub_j, Qij_vals_sub_i=Qij_vals_sub_i, Qij_vals_sub_i_t=Qij_vals_sub_i_t, Qji_vals_sub_j=Qji_vals_sub_j, Qji_vals_sub_j_t=Qji_vals_sub_j_t, Ci_sub_i=Ci_sub_i, Cj_sub_i=Cj_sub_i, Ck_sub_i=Ck_sub_i, Ci_sub_j=Ci_sub_j, Cj_sub_j=Cj_sub_j, Ck_sub_j=Ck_sub_j, Ci_sub_k=Ci_sub_k, Cj_sub_k=Cj_sub_k, Ck_sub_k=Ck_sub_k, Qij_singleNum_sub_i=Qij_singleNum_sub_i, Cij_singleNum_sub_i=Cij_singleNum_sub_i, Cik_singleNum_sub_i=Cik_singleNum_sub_i, Cijk_not_y_sub_i=Cijk_not_y_sub_i, Cijk_pair_sub_i=Cijk_pair_sub_i, Cijk_rates_sub_i=Cijk_rates_sub_i, Cijk_rates_sub_i_t=Cijk_rates_sub_i_t, Cjik_rates_sub_j=Cjik_rates_sub_j, Cjik_rates_sub_j_t=Cjik_rates_sub_j_t, Ckij_rates_sub_k=Ckij_rates_sub_k, Ckij_rates_sub_k_t=Ckij_rates_sub_k_t, term1_vec=term1_vec, term2_vec=term2_vec, term3_vec=term3_vec, term4_vec=term4_vec, r_ui=r_ui)
 	p_orig = (n=n, params=params, p_indices=p_indices)
 	p = p_orig
 	
