@@ -702,7 +702,7 @@ end;
 # (even putting in i <- unfinished comment from 2023)
 #function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Cj_sub_i, Ck_sub_j, Ck_sub_i; term1=Float64(0.0), term4=Float64(0.0))
 
-function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, , tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j, Ci_sub_k, Cj_sub_k; term1=Float64(0.0), term4=Float64(0.0))
+function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j, Ci_sub_k, Cj_sub_k; term1=Float64(0.0), term4=Float64(0.0))
 		""" # Original:
     @inbounds @simd for it=1:length(Cijk_rates_sub_i)
     	term1 += Cijk_rates_sub_i[it]
