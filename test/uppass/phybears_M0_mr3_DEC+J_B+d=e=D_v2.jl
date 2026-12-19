@@ -350,7 +350,9 @@ tiplikes_from_botlikes_tmp5b[1:10],
 tiplikes_from_botlikes_tmp5a_normed[1:10], tiplikes_from_botlikes_tmp5b_normed[1:10])
 
 
-Rcbind(tiplikes_from_botlikes_tmp0a[1:10], 
+x=Rcbind(tiplikes_from_botlikes_tmp0a[1:10], 
+tiplikes_from_botlikes_tmp0b[1:10], 
+tiplikes_from_botlikes_tmp0a_normed[1:10], tiplikes_from_botlikes_tmp0b_normed[1:10],
 tiplikes_from_botlikes_tmp4a[1:10], 
 tiplikes_from_botlikes_tmp5a[1:10], 
 tiplikes_from_botlikes_tmp5b[1:10],

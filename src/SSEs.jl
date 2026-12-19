@@ -1096,6 +1096,104 @@ parameterized_ClaSSE_Ds_v7_simd_sums = (du,u,p,t) -> begin
 end
 
 
+
+# Takes 0.041236 seconds, holy moly
+# 
+# julia> @time sol_Ds_v5 = solve(prob_Ds_v5, solver_options.solver, save_everystep=solver_options.save_everystep, 
+#        abstol=solver_options.abstol, reltol=solver_options.reltol, saveat=solver_options.saveat);
+#   0.618784 seconds (3.35 M allocations: 231.215 MiB, 6.98% gc time)
+# 
+# julia> @time sol_Ds_v7 = solve(prob_Ds_v7, solver_options.solver, save_everystep=solver_options.save_everystep, 
+#        abstol=solver_options.abstol, reltol=solver_options.reltol, saveat=solver_options.saveat);
+#   0.042717 seconds (649.83 k allocations: 14.951 MiB)
+#
+#
+# julia> @benchmark sol_Ds_v5 = solve(prob_Ds_v5, solver_options.solver, save_everystep=false, 
+#        abstol=solver_options.abstol, reltol=solver_options.reltol, saveat=solver_options.saveat)
+# BenchmarkTools.Trial: 9 samples with 1 evaluation.
+#  Range (min … max):  580.423 ms … 671.283 ms  ┊ GC (min … max): 4.24% … 8.30%
+#  Time  (median):     615.601 ms               ┊ GC (median):    8.21%
+#  Time  (mean ± σ):   616.233 ms ±  24.939 ms  ┊ GC (mean ± σ):  6.53% ± 2.14%
+# 
+#   █         █      █  █  █ █ █   █                            █  
+#   █▁▁▁▁▁▁▁▁▁█▁▁▁▁▁▁█▁▁█▁▁█▁█▁█▁▁▁█▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁█ ▁
+#   580 ms           Histogram: frequency by time          671 ms <
+# 
+#  Memory estimate: 231.22 MiB, allocs estimate: 3345985.
+# 
+# julia> @benchmark sol_Ds_v7 = solve(prob_Ds_v7, solver_options.solver, save_everystep=false, 
+#        abstol=solver_options.abstol, reltol=solver_options.reltol, saveat=solver_options.saveat)
+# BenchmarkTools.Trial: 113 samples with 1 evaluation.
+#  Range (min … max):  40.291 ms … 69.749 ms  ┊ GC (min … max): 0.00% … 35.60%
+#  Time  (median):     42.087 ms              ┊ GC (median):    0.00%
+#  Time  (mean ± σ):   44.531 ms ±  7.518 ms  ┊ GC (mean ± σ):  4.95% ± 10.06%
+# 
+#    ▅█▄▁ ▂                                                      
+#   ▇████▅█▆▄▃▁▃▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▃▃▃▄▁▁▄ ▃
+#   40.3 ms         Histogram: frequency by time        68.5 ms <
+# 
+#  Memory estimate: 14.95 MiB, allocs estimate: 649827.
+# 
+parameterized_ClaSSE_Ds_v7OLD_simd_sums = (du,u,p,t) -> begin
+
+  # Possibly varying parameters
+  n = p.n
+  mu = p.params.mu_vals
+  psi = p.params.psi_vals
+#  Qij_vals = p.params.Qij_vals
+#  Cijk_vals = p.params.Cijk_vals
+	
+	# Indices for the parameters (events in a sparse anagenetic or cladogenetic matrix)
+#	Qarray_ivals = p.p_indices.Qarray_ivals
+#	Qarray_jvals = p.p_indices.Qarray_jvals
+#	Carray_ivals = p.p_indices.Carray_ivals
+#	Carray_jvals = p.p_indices.Carray_jvals
+#	Carray_kvals = p.p_indices.Carray_kvals
+
+#	Qij_vals_sub_i = p.p_TFs.Qij_vals_sub_i
+#	Cijk_rates_sub_i = p.p_TFs.Cijk_rates_sub_i
+	
+	# Pre-calculated solution of the Es
+#	sol_Es = p.sol_Es_v5
+#	uE = p.uE
+	uE = p.sol_Es_v5(t)
+	terms = Vector{Float64}(undef, 4)
+	#terms = p.terms
+  @inbounds @simd for i in 1:n
+		#Qi_sub_i = p.p_TFs.Qi_sub_i[i]
+#		Qj_sub_i = p.p_TFs.Qj_sub_i[i]
+		#Qi_eq_i  = p.p_TFs.Qi_eq_i[i]
+
+  	# These are the i's, j's, and k's FOR AN ANCESTOR I
+		#Ci_sub_i = p.p_TFs.Ci_sub_i[i]
+#		Cj_sub_i = p.p_TFs.Cj_sub_i[i]
+#		Ck_sub_i = p.p_TFs.Ck_sub_i[i]
+		# This is the TFs for an ancestor i - NEEDED FOR FETCHING Cij_vals!!
+		#Ci_eq_i  = p.p_TFs.Ci_eq_i[i]
+
+		# Calculation of "D" (likelihood of tip data)
+#		du[i] = -(sum(Cijk_rates_sub_i[i]) + sum(Qij_vals_sub_i[i]) + mu[i])*u[i] +  # case 1: no event
+#			(sum(Qij_vals_sub_i[i] .* u[Qj_sub_i])) + 	# case 2	
+#			(sum(Cijk_rates_sub_i[i] .*                                               # case 3/4: change + eventual extinction
+#				 (u[Ck_sub_i].*uE[Cj_sub_i] 
+#			 .+ u[Cj_sub_i].*uE[Ck_sub_i]) ))
+		
+#		Cijk_rates_temp = @view p.p_TFs.Cijk_rates_sub_i[i]
+#		Qij_rates_temp = @view p.p_TFs.Qij_vals_sub_i[i]
+		
+		terms .= 0.0
+
+		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd(p.p_TFs.Cijk_rates_sub_i[i], u, uE, p.p_TFs.Cj_sub_i[i], p.p_TFs.Ck_sub_i[i]; term1=terms[1], term4=terms[4])
+	
+		terms[2], terms[3] = sum_Qij_vals_inbounds_simd(p.p_TFs.Qij_vals_sub_i[i], u, p.p_TFs.Qj_sub_i[i]; term2=terms[2], term3=terms[3])
+		
+		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
+  end
+end
+
+
+
+
 # Time-varying areas & extinction rates
 parameterized_ClaSSE_Es_v10_simd_sums = (du,u,p,t) -> begin
  	# The row of bmo that refers to "u", the effect of area on extinction rate

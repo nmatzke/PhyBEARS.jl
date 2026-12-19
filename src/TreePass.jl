@@ -1731,6 +1731,31 @@ function branchOp_ClaSSE_Ds_v7(current_nodeIndex, res; u0, tspan, p_Ds_v7, solve
 	calc_start_time = Dates.now()
 	spawned_nodeIndex = current_nodeIndex
 	tmp_threadID = Threads.threadid()
+		
+	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums, deepcopy(u0), deepcopy(tspan), p_Ds_v7)
+	
+	sol_Ds = solve(prob_Ds_v7, solver_options.solver, save_everystep=solver_options.save_everystep, saveat=solver_options.saveat, abstol=solver_options.abstol, reltol=solver_options.reltol)
+	
+	
+
+	return(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time)
+end
+
+
+
+
+
+# Calculate Ds down a branch
+#
+# Modifies branchOp to do Ds calculation down a branch
+#
+# This function can read from res, but writing to res is VERY BAD as 
+# it created conflicts apparently when there were more @spawns than cores
+# Do all the writing to res in the while() loop
+function branchOp_ClaSSE_Ds_v7OLD(current_nodeIndex, res; u0, tspan, p_Ds_v7, solver_options=solver_options)
+	calc_start_time = Dates.now()
+	spawned_nodeIndex = current_nodeIndex
+	tmp_threadID = Threads.threadid()
 	
 	# Example slow operation
 	#y = countloop(num_iterations, current_nodeIndex)
@@ -1772,6 +1797,7 @@ function branchOp_ClaSSE_Ds_v7(current_nodeIndex, res; u0, tspan, p_Ds_v7, solve
 	
 	return(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time)
 end
+
 
 
 
