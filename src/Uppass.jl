@@ -156,7 +156,8 @@ function branchOp_ClaSSE_Ds_v7_FWD(current_nodeIndex, res; u0, tspan, p_Ds_v7, s
 	
 #	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums_FWD, deepcopy(u0), tspan, p_Ds_v7)
 #	prob_Ds_v7 = DifferentialEquations.ODEProblem(calcDs_4states2D, deepcopy(u0), tspan, p_Ds_v7)
-	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, deepcopy(u0), tspan, p_Ds_v7)
+	#prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, deepcopy(u0), tspan, p_Ds_v7)
+	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, copy(u0), tspan, p_Ds_v7)
 
 	#sol_Ds = solve(prob_Ds_v7, solver_options.solver, dense=false, save_start=false, save_end=true, save_everystep=false, abstol=solver_options.abstol, reltol=solver_options.reltol)
 	
@@ -535,9 +536,11 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
   mu = p.params.mu_vals
   psi = p.params.psi_vals
 
+	#uE = p.uE
+	# check
 	uE = p.sol_Es_v5(t)
-	terms = p.terms
-	terms .= 0.0
+	#terms = p.terms
+	#terms .= 0.0
 	
 	# Update terms1_vec, terms4_vec, each has length n states
 	# Single flat pass over the 65,253 Cijk rows
@@ -547,12 +550,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
 	term4_vec = p.p_TFs.term4_vec
 
 	# 2. Single flat pass over the sparse Qij table
-  calc_Qij_terms_FWD!(
-        term2_vec, term3_vec,
-        p.p_indices.Qarray_ivals,
-        p.p_indices.Qarray_jvals,
-        p.params.Qij_vals,
-        u)	
+  calc_Qij_terms_FWD!(p, u)	
   term2_vec = p.p_TFs.term2_vec
 	term3_vec = p.p_TFs.term3_vec
 
@@ -574,6 +572,7 @@ function calc_Cijk_terms_FWD!(p, u, uE)
 	fill!(p.p_TFs.term1_vec, 0.0)
 	fill!(p.p_TFs.term4_vec, 0.0)
 	@inbounds for Crow in eachindex(p.params.Cijk_rates)
+		i = p.p_indices.Carray_ivals[Crow]
 		j = p.p_indices.Carray_jvals[Crow]
 		k = p.p_indices.Carray_kvals[Crow]
 		# rate = p.params.Cijk_vals[Crow]
