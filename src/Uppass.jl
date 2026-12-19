@@ -542,9 +542,9 @@ parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
 	
 	# Update terms1_vec, terms4_vec, each has length n states
 	# Single flat pass over the 65,253 Cijk rows
+	calc_Cijk_terms_FWD!(p, u, uE)
 	term1_vec = p.p_TFs.term1_vec
 	term4_vec = p.p_TFs.term4_vec
-	calc_Cijk_terms_FWD!(p, u, uE)
 	
 	# THEN go through the nstates states once to update du
   @inbounds for i in 1:n  # Really, you are going through ancestral states "j" here, 
@@ -607,6 +607,8 @@ end;
 # Single flat pass over the 65,253 Cijk rows
 # (called by parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD)
 function calc_Cijk_terms_FWD!(p, u, uE)
+	p.p_TFs.term1_vec .= 0.0
+	p.p_TFs.term4_vec .= 0.0
 	term1_vec = p.p_TFs.term1_vec
 	term4_vec = p.p_TFs.term4_vec
 	@inbounds for Crow in eachindex(p.params.Cijk_vals)
