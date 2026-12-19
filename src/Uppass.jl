@@ -620,9 +620,9 @@ function calc_Cijk_terms_FWD!(p, u, uE)
 		
 		# Incoming cladogenetic flux into daughter states j and k
 		#r_ui = rate * u[i]
-		p.p_TFs.r_ui = p.params.Cijk_vals[Crow] * u[i]
-		term4_vec[j] += p.p_TFs.r_ui * uE[k]
-		term4_vec[k] += p.p_TFs.r_ui * uE[j]
+		p.p_TFs.r_ui[1] = p.params.Cijk_vals[Crow] * u[i]
+		term4_vec[j] += p.p_TFs.r_ui[1] * uE[k]
+		term4_vec[k] += p.p_TFs.r_ui[1] * uE[j]
 	end
 	return nothing
 end
