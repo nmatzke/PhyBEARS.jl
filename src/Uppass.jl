@@ -638,8 +638,8 @@ parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD = (du,u,p,t) -> begin
   															# as you are moving fwd in time from j to i
 		terms .= 0.0
 
-		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])
-	
+		#terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])
+		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
 		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
@@ -659,7 +659,8 @@ parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
   															# as you are moving fwd in time from j to i
 		terms .= 0.0
 
-		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i]; term1=terms[1], term4=terms[4])
+		#terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i]; term1=terms[1], term4=terms[4])
+		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])
 	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
@@ -701,7 +702,7 @@ end;
 # (even putting in i <- unfinished comment from 2023)
 #function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Cj_sub_i, Ck_sub_j, Ck_sub_i; term1=Float64(0.0), term4=Float64(0.0))
 
-function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, Ckij_rates_sub_k, tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j, Ci_sub_k, Cj_sub_k; term1=Float64(0.0), term4=Float64(0.0))
+function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, , tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j, Ci_sub_k, Cj_sub_k; term1=Float64(0.0), term4=Float64(0.0))
 		""" # Original:
     @inbounds @simd for it=1:length(Cijk_rates_sub_i)
     	term1 += Cijk_rates_sub_i[it]
@@ -988,7 +989,9 @@ parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD = (du,u,p,t) -> begin
   															# as you are moving fwd in time from j to i
 		p.terms .= 0.0
 
-		p.terms[1], p.terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i_t[i], p.p_TFs.Cjik_rates_sub_j_t[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i]; term1=p.terms[1], term4=p.terms[4])
+		#p.terms[1], p.terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i_t[i], p.p_TFs.Cjik_rates_sub_j_t[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i]; term1=p.terms[1], term4=p.terms[4])
+
+		p.terms[1], p.terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i_t[i], p.p_TFs.Cjik_rates_sub_j_t[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])
 	
 		p.terms[2], p.terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i_t[i], p.p_TFs.Qji_vals_sub_j_t[i], u, p.p_TFs.Qi_sub_j[i]; term2=p.terms[2], term3=p.terms[3])
 		
