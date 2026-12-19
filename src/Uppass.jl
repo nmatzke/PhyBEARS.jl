@@ -607,7 +607,7 @@ function calc_Qij_terms_FWD!(p, u)
     fill!(p.p_TFs.term3_vec, 0.0)
 		
 		# Don't simd
-    @inbounds for Qrow in eachindex(Qrates)
+    @inbounds for Qrow in eachindex(Q_rates)
         i = Q_ivals[Qrow]
         j = Q_jvals[Qrow]
         q = Q_rates[Qrow]
