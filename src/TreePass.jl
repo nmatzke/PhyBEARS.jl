@@ -1738,9 +1738,18 @@ function branchOp_ClaSSE_Ds_v7(current_nodeIndex, res; u0, tspan, p_Ds_v7, solve
 	Q_rates = p_Ds_v7.params.Qij_vals
 	# re-set to 0.0
 	p_Ds_v7.p_TFs.total_loss_vec .= 0.0
+	# Start with the mu[i] and psi[i] terms 
+  mu = p_Ds_v7.params.mu_vals
+  psi = p_Ds_v7.params.psi_vals
+	@inbounds for i in eachindex(p_Ds_v7.p_TFs.total_loss_vec)
+		p_Ds_v7.p_TFs.total_loss_vec[i] += mu[i] + psi[i]
+	end
+	# Prob of no change from Qij (term2)
 	@inbounds for idx in eachindex(Q_i)
 		p_Ds_v7.p_TFs.total_loss_vec[Q_i[idx]] += Q_rates[idx]
 	end
+	
+	# Prob of no change from Cijk (term1)
 	C_i = p_Ds_v7.p_indices.Carray_ivals
 	C_rates = p_Ds_v7.params.Cijk_vals
 	@inbounds for idx in eachindex(C_i)

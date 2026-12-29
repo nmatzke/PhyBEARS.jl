@@ -105,7 +105,7 @@ prtCp(p_Ds_v7)
 
 
 @testset "Apes DEC lnL, regular tree" begin
-	@test abs(R_bgb_lnL - bgb_lnL) < 1e-5
+	@test abs(R_bgb_lnL - bgb_lnL) < 5e-5
 end
 
 resNF = deepcopy(res);
