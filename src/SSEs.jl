@@ -1065,7 +1065,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums = (du,u,p,t) -> begin
 	# 2. Initialize du with diagonal loss: du[i] = -total_loss[i] * u[i]
 	# (total_loss_vec is pre-calculated before the solve() step)
 	total_loss_vec = p.p_TFs.total_loss_vec
-	@inbounds @simd for i in eachindex(du, u, total_loss)
+	@inbounds @simd for i in eachindex(du, u, total_loss_vec)
 		du[i] = -total_loss_vec[i] * u[i]
 	end
 
