@@ -49,7 +49,7 @@ using PhyBEARS.TimeDep	# for update_QC_mats_time_t!
 print("...done.\n")
 
 
-export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, calc_Cijk_terms_FWD!, calc_Qij_terms_FWD!
+export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, calc_Cijk_terms_FWD!, calc_Qij_terms_FWD!
 
 # Don't export:
 # not used:
