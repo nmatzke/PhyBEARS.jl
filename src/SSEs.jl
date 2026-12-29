@@ -1059,12 +1059,12 @@ parameterized_ClaSSE_Ds_v7_simd_sums = (du,u,p,t) -> begin
 	# Pre-calculated solution of the Es
 	#	sol_Es = p.sol_Es_v5
 	#	uE = p.uE
-	p.buff.uE_buff .= p.sol_Es_v5(t)
-	uE = p.buff.uE_buff
+	p.p_TFs.uE_buff .= p.sol_Es_v5(t)
+	uE = p.p_TFs.uE_buff
 	
 	# 2. Initialize du with diagonal loss: du[i] = -total_loss[i] * u[i]
 	# (total_loss_vec is pre-calculated before the solve() step)
-	total_loss_vec = p.buff.total_loss_vec
+	total_loss_vec = p.p_TFs.total_loss_vec
 	@inbounds @simd for i in eachindex(du, u, total_loss)
 		du[i] = -total_loss_vec[i] * u[i]
 	end
@@ -1098,8 +1098,8 @@ function calc_Qij_terms_v7_TMP!(p, u)
     Q_jvals = p.p_indices.Qarray_jvals
     Q_rates = p.params.Qij_vals
     # zero out the terms
-    fill!(p.buff.term2_vec, 0.0)
-    fill!(p.buff.term3_vec, 0.0)
+    fill!(p.p_TFs.term2_vec, 0.0)
+    fill!(p.p_TFs.term3_vec, 0.0)
 		
 		# Don't simd
     @inbounds for Qrow in eachindex(Q_rates)
@@ -1108,10 +1108,10 @@ function calc_Qij_terms_v7_TMP!(p, u)
         q = Q_rates[Qrow]
 
         # Outgoing anagenetic loss rate from state i
-        p.buff.term2_vec[i] += q
+        p.p_TFs.term2_vec[i] += q
 
         # Incoming anagenetic flux from i -> j
-        p.buff.term3_vec[j] += q * u[i]
+        p.p_TFs.term3_vec[j] += q * u[i]
     end
     return nothing
 end
@@ -1121,8 +1121,8 @@ end
 # (called by parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD)
 function calc_Cijk_terms_v7_TMP!(p, u, uE)
 	# zero out the terms
-	fill!(p.buff.term1_vec, 0.0)
-	fill!(p.buff.term4_vec, 0.0)
+	fill!(p.p_TFs.term1_vec, 0.0)
+	fill!(p.p_TFs.term4_vec, 0.0)
 	@inbounds for Crow in eachindex(p.params.Cijk_rates)
 		i = p.p_indices.Carray_ivals[Crow]
 		j = p.p_indices.Carray_jvals[Crow]
@@ -1130,13 +1130,13 @@ function calc_Cijk_terms_v7_TMP!(p, u, uE)
 		# rate = p.params.Cijk_vals[Crow]
 		
 		# Outgoing cladogenetic loss rate for state i
-		p.buff.term1_vec[i] += p.params.Cijk_rates[Crow]
+		p.p_TFs.term1_vec[i] += p.params.Cijk_rates[Crow]
 		
 		# Incoming cladogenetic flux into daughter states j and k
 		#r_ui = rate * u[i]
-		p.buff.r_ui[1] = p.params.Cijk_rates[Crow] * u[i]
-		p.buff.term4_vec[j] += p.buff.r_ui[1] * uE[k]
-		p.buff.term4_vec[k] += p.buff.r_ui[1] * uE[j]
+		p.p_TFs.r_ui[1] = p.params.Cijk_rates[Crow] * u[i]
+		p.p_TFs.term4_vec[j] += p.p_TFs.r_ui[1] * uE[k]
+		p.p_TFs.term4_vec[k] += p.p_TFs.r_ui[1] * uE[j]
 	end
 	return nothing
 end

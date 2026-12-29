@@ -1733,11 +1733,11 @@ function branchOp_ClaSSE_Ds_v7(current_nodeIndex, res; u0, tspan, p_Ds_v7, solve
 	tmp_threadID = Threads.threadid()
 	
 	# 2026-12-29: before integrating revised parameterized_ClaSSE_Ds_v7_simd_sums,
-	# update p_Ds_v7.buff.total_loss_vec via loop through Q and C
+	# update p_Ds_v7.p_TFs.total_loss_vec via loop through Q and C
 	Q_i = p_Ds_v7.p_indices.Qarray_ivals
 	Q_rates = p_Ds_v7.params.Qij_vals
 	@inbounds for idx in eachindex(Q_i)
-		p_Ds_v7.buff.total_loss_vec[Q_i[idx]] += Q_rates[idx]
+		p_Ds_v7.p_TFs.total_loss_vec[Q_i[idx]] += Q_rates[idx]
 	end
 	C_i = p_Ds_v7.p_indices.Carray_ivals
 	C_rates = p_Ds_v7.params.Cijk_vals
