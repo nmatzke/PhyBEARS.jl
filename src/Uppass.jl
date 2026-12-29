@@ -49,7 +49,7 @@ using PhyBEARS.TimeDep	# for update_QC_mats_time_t!
 print("...done.\n")
 
 
-export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, calc_Cijk_terms_FWD!, calc_Qij_terms_FWD!
+export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD_2026, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, calc_Cijk_terms_FWD!, calc_Qij_terms_FWD!
 
 # Don't export:
 # not used:
@@ -665,7 +665,7 @@ parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
 		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
   end
   return du
-end
+end # END parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print
 
 
 # THIS ONE IS DIFFERENT, as i->j and j->i can have different probabilities
@@ -692,15 +692,37 @@ function sum_Qij_vals_inbounds_simd_FWD(Qij_vals_sub_i, Qji_vals_sub_j, tmp_u, Q
     return term2, term3
 end;
 
+# 2023 version
+# THIS ONE IS DIFFERENT, as Cjik starts from j, leads to i and k
+# XXX old: THIS ONE IS THE SAME FORMULA, JUST ADD IN "j" instead of "i" as the thing to iterate over
+# (even putting in i 
+function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j; term1=Float64(0.0), term4=Float64(0.0))
+		""" # Original:
+    @inbounds @simd for it=1:length(Cijk_rates_sub_i)
+    	term1 += Cijk_rates_sub_i[it]
+    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
+    end
+		"""
+    @inbounds @simd for it=1:length(Cijk_rates_sub_i)
+    	term1 += Cijk_rates_sub_i[it]
+    end
+
+		# For a given "j", "it" goes through all the hits
+    @inbounds @simd for it=1:length(Cjik_rates_sub_j)
+#    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
+    	term4 += Cjik_rates_sub_j[it] * (tmp_u[Ci_sub_j[it]] * tmp_uE[Ck_sub_j[it]] + tmp_u[Ck_sub_j[it]] * tmp_uE[Ck_sub_j[it]])
+    end
+    return term1, term4
+end;
 
 
-
+# 2026 attempt
 # THIS ONE IS DIFFERENT, as Cjik starts from j, leads to i and k
 # XXX old: THIS ONE IS THE SAME FORMULA, JUST ADD IN "j" instead of "i" as the thing to iterate over
 # (even putting in i <- unfinished comment from 2023)
 #function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Cj_sub_i, Ck_sub_j, Ck_sub_i; term1=Float64(0.0), term4=Float64(0.0))
 
-function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j, Ci_sub_k, Cj_sub_k; term1=Float64(0.0), term4=Float64(0.0))
+function sum_Cijk_rates_Ds_inbounds_simd_FWD_2026(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j, Ci_sub_k, Cj_sub_k; term1=Float64(0.0), term4=Float64(0.0))
 		""" # Original:
     @inbounds @simd for it=1:length(Cijk_rates_sub_i)
     	term1 += Cijk_rates_sub_i[it]
@@ -723,7 +745,16 @@ function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j,
     return term1, term4
 end;
 
-
+# 2023 version
+"""
+function sum_Cijk_rates_Ds_inbounds_simd(Cijk_rates_sub_i, tmp_u, tmp_uE, Cj_sub_i, Ck_sub_i; term1=Float64(0.0), term4=Float64(0.0))
+    @inbounds @simd for it=1:length(Cijk_rates_sub_i)
+    	term1 += Cijk_rates_sub_i[it]
+    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
+    end
+    return term1, term4
+end;
+"""
 
 
 # Quick - WORKS, no ijk reordering, plus clado guess #4
