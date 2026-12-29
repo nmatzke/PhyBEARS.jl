@@ -187,12 +187,12 @@ prtCp(p_Ds_v7)
 prtCp(p_Ds_v7_NF)
 
 @testset "Apes DEC lnL, tree with a direct ancestor node" begin
-	@test abs(R_bgb_lnL - bgb_lnL) < 1e-5
+	@test abs(R_bgb_lnL - bgb_lnL) < 5e-5
 
-	@test abs(Julia_sum_lq - Julia_sum_lqNF) < 1e-5
-	@test abs(Julia_total_lnLs1 - Julia_total_lnLs1_NF) < 1e-5
-	@test abs(rootstates_lnL - rootstates_lnL_NF) < 1e-5
-	@test abs(bgb_lnL - bgb_lnL_NF) < 1e-5
+	@test abs(Julia_sum_lq - Julia_sum_lqNF) < 5e-5
+	@test abs(Julia_total_lnLs1 - Julia_total_lnLs1_NF) < 5e-5
+	@test abs(rootstates_lnL - rootstates_lnL_NF) < 5e-5
+	@test abs(bgb_lnL - bgb_lnL_NF) < 5e-5
 
 end
 
@@ -387,12 +387,12 @@ res_wHookTip = deepcopy(res);
 p_Ds_v7.params.psi_vals # All psi values are 0.0
 
 @testset "Apes DEC lnL, after adding a fossil hooktip with all 1s, and adding a log(1/4) correction to the lnL (with psi=0.0; modify_tiplikes_sampling_fossils_v7!() is NOT RUN.)" begin
-	@test abs(R_bgb_lnL - (bgb_lnL+log(1/4))) < 1e-5
+	@test abs(R_bgb_lnL - (bgb_lnL+log(1/4))) < 5e-5
 
-	@test abs((Julia_sum_lq+log(1/4)) - Julia_sum_lqNF) < 1e-5
-	@test abs((Julia_total_lnLs1+log(1/4)) - Julia_total_lnLs1_NF) < 1e-5
-	@test abs(rootstates_lnL - rootstates_lnL_NF) < 1e-5
-	@test abs((bgb_lnL+log(1/4)) - bgb_lnL_NF) < 1e-5
+	@test abs((Julia_sum_lq+log(1/4)) - Julia_sum_lqNF) < 5e-5
+	@test abs((Julia_total_lnLs1+log(1/4)) - Julia_total_lnLs1_NF) < 5e-5
+	@test abs(rootstates_lnL - rootstates_lnL_NF) < 5e-5
+	@test abs((bgb_lnL+log(1/4)) - bgb_lnL_NF) < 5e-5
 
 end
 

@@ -1059,7 +1059,8 @@ parameterized_ClaSSE_Ds_v7_simd_sums = (du,u,p,t) -> begin
 	# Pre-calculated solution of the Es
 	#	sol_Es = p.sol_Es_v5
 	#	uE = p.uE
-	p.p_TFs.uE_buff .= p.sol_Es_v5(t)
+	#p.p_TFs.uE_buff .= p.sol_Es_v5(t)
+	p.sol_Es_v5(p.p_TFs.uE_buff, t) # fill p.p_TFs.uE_buff directly in-place (faster, no extra allocation)
 	uE = p.p_TFs.uE_buff
 	
 	# 2. Initialize du with diagonal loss: du[i] = -total_loss[i] * u[i]
@@ -1088,7 +1089,8 @@ parameterized_ClaSSE_Ds_v7_simd_sums = (du,u,p,t) -> begin
 		j = C_j[idx]
 		k = C_k[idx]
 		# The += *updates* the du vector
-		du[C_i[idx]] += C_rates[idx] * (u[j] * uE[k] + u[k] * uE[j])
+		#du[C_i[idx]] += C_rates[idx] * (u[j] * uE[k] + u[k] * uE[j])
+		du[C_i[idx]] += C_rates[idx] * u[j] * uE[k]
 	end
 	return nothing
 end # END parameterized_ClaSSE_Ds_v7_simd_sums
