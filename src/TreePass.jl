@@ -1736,6 +1736,8 @@ function branchOp_ClaSSE_Ds_v7(current_nodeIndex, res; u0, tspan, p_Ds_v7, solve
 	# update p_Ds_v7.p_TFs.total_loss_vec via loop through Q and C
 	Q_i = p_Ds_v7.p_indices.Qarray_ivals
 	Q_rates = p_Ds_v7.params.Qij_vals
+	# re-set to 0.0
+	p_Ds_v7.p_TFs.total_loss_vec .= 0.0
 	@inbounds for idx in eachindex(Q_i)
 		p_Ds_v7.p_TFs.total_loss_vec[Q_i[idx]] += Q_rates[idx]
 	end
