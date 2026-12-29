@@ -1731,12 +1731,23 @@ function branchOp_ClaSSE_Ds_v7(current_nodeIndex, res; u0, tspan, p_Ds_v7, solve
 	calc_start_time = Dates.now()
 	spawned_nodeIndex = current_nodeIndex
 	tmp_threadID = Threads.threadid()
-		
+	
+	# 2026-12-29: before integrating revised parameterized_ClaSSE_Ds_v7_simd_sums,
+	# update p_Ds_v7.buff.total_loss_vec via loop through Q and C
+	Q_i = p_Ds_v7.p_indices.Qarray_ivals
+	Q_rates = p_Ds_v7.params.Qij_vals
+	@inbounds for idx in eachindex(Q_i)
+		p_Ds_v7.buff.total_loss_vec[Q_i[idx]] += Q_rates[idx]
+	end
+	C_i = p_Ds_v7.p_indices.Carray_ivals
+	C_rates = p_Ds_v7.params.Cijk_vals
+	@inbounds for idx in eachindex(C_i)
+		bp.total_loss[C_i[idx]] += C_rates[idx]
+	end
+	
 	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums, deepcopy(u0), deepcopy(tspan), p_Ds_v7)
 	
 	sol_Ds = solve(prob_Ds_v7, solver_options.solver, save_everystep=solver_options.save_everystep, saveat=solver_options.saveat, abstol=solver_options.abstol, reltol=solver_options.reltol)
-	
-	
 
 	return(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time)
 end
