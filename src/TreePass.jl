@@ -1742,7 +1742,7 @@ function branchOp_ClaSSE_Ds_v7(current_nodeIndex, res; u0, tspan, p_Ds_v7, solve
 	C_i = p_Ds_v7.p_indices.Carray_ivals
 	C_rates = p_Ds_v7.params.Cijk_vals
 	@inbounds for idx in eachindex(C_i)
-		bp.total_loss[C_i[idx]] += C_rates[idx]
+		p_Ds_v7.p_TFs.total_loss_vec[C_i[idx]] += C_rates[idx]
 	end
 	
 	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums, deepcopy(u0), deepcopy(tspan), p_Ds_v7)
