@@ -49,7 +49,7 @@ using PhyBEARS.TimeDep	# for update_QC_mats_time_t!
 print("...done.\n")
 
 
-export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD_2026, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, calc_Cijk_terms_FWD!, calc_Qij_terms_FWD!
+export branchOp_ClaSSE_Ds_v5_FWD, branchOp_ClaSSE_Ds_v7_FWD, calcDs_4states2D, calcDs_4states2D_print, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print, sum_Qij_vals_inbounds_simd_FWD, sum_Cijk_rates_Ds_inbounds_simd_FWD, branchOp_ClaSSE_Ds_v12_FWD, parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD, nodeOp_Cmat_get_condprobs, nodeOp_Cmat_uppass_v5!, nodeOp_Cmat_uppass_v7!, uppass_ancstates_v5!, uppass_ancstates_v7!, nodeOp_Cmat_uppass_v12!, uppass_ancstates_v12!
 
 # Don't export:
 # not used:
@@ -156,8 +156,7 @@ function branchOp_ClaSSE_Ds_v7_FWD(current_nodeIndex, res; u0, tspan, p_Ds_v7, s
 	
 #	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums_FWD, deepcopy(u0), tspan, p_Ds_v7)
 #	prob_Ds_v7 = DifferentialEquations.ODEProblem(calcDs_4states2D, deepcopy(u0), tspan, p_Ds_v7)
-	#prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD, deepcopy(u0), tspan, p_Ds_v7)
-	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, copy(u0), tspan, p_Ds_v7)
+	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD, deepcopy(u0), tspan, p_Ds_v7)
 
 	#sol_Ds = solve(prob_Ds_v7, solver_options.solver, dense=false, save_start=false, save_end=true, save_everystep=false, abstol=solver_options.abstol, reltol=solver_options.reltol)
 	
@@ -196,7 +195,6 @@ parameterized_ClaSSE_Ds_v7_simd_sums_FWD3 = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
 #  Qij_vals = p.params.Qij_vals
 #  Cijk_vals = p.params.Cijk_vals
 	
@@ -244,7 +242,7 @@ parameterized_ClaSSE_Ds_v7_simd_sums_FWD3 = (du,u,p,t) -> begin
 	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
-		du[i] = -1 * (-(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4])
+		du[i] = -1 * (-(terms[1] + terms[2] + mu[i])*u[i] + terms[3] + terms[4])
   end
 end
 
@@ -255,8 +253,6 @@ calcDs_4states2 = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
-
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -276,7 +272,7 @@ calcDs_4states2 = (du,u,p,t) -> begin
   @inbounds for i in 1:n
 		# Calculation of "D" (likelihood of tip data)
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
-		du[i] = -(sum(Cijk_vals[Carray_jvals .== i]) + sum(Qij_vals[Qarray_jvals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_jvals .== i]) + sum(Qij_vals[Qarray_jvals .== i]) + mu[i])*u[i] +  # case 1: no event
 			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) #+ 	# case 2	
 			#(sum(Cijk_vals[Carray_ivals .== i] .*                                               # case 34: change + eventual extinction
 			#	 (u[(Carray_kvals[Carray_ivals .== i])].*uE[Carray_jvals[Carray_ivals .== i]] 
@@ -290,7 +286,6 @@ calcDs_4states2A = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -313,7 +308,7 @@ calcDs_4states2A = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -334,7 +329,6 @@ calcDs_4states2B = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -357,7 +351,7 @@ calcDs_4states2B = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -382,7 +376,6 @@ calcDs_4states2C = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -405,7 +398,7 @@ calcDs_4states2C = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -433,7 +426,6 @@ calcDs_4states2D = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -456,7 +448,7 @@ calcDs_4states2D = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[j] = -(sum(Cijk_vals[Carray_ivals .== j]) + sum(Qij_vals[Qarray_ivals .== j]) + mu[j] + psi[j])*u[j] +  # case 1: no event
+		du[j] = -(sum(Cijk_vals[Carray_ivals .== j]) + sum(Qij_vals[Qarray_ivals .== j]) + mu[j])*u[j] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -483,7 +475,6 @@ calcDs_4states2D_print = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -507,7 +498,7 @@ calcDs_4states2D_print = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[j] = -(sum(Cijk_vals[Carray_ivals .== j]) + sum(Qij_vals[Qarray_ivals .== j]) + mu[j] + psi[j])*u[j] +  # case 1: no event
+		du[j] = -(sum(Cijk_vals[Carray_ivals .== j]) + sum(Qij_vals[Qarray_ivals .== j]) + mu[j])*u[j] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -529,145 +520,46 @@ calcDs_4states2D_print = (du,u,p,t) -> begin
 end
 
 
-# 2026 fixed version
+
 parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD = (du,u,p,t) -> begin
-  # Possibly varying parameters
-  n = p.n
-  mu = p.params.mu_vals
-  psi = p.params.psi_vals
-
-	#uE = p.uE
-	# check
-	uE = p.sol_Es_v5(t)
-	#terms = p.terms
-	#terms .= 0.0
-	
-	# Update terms1_vec, terms4_vec, each has length n states
-	# Single flat pass over the 65,253 Cijk rows
-	# (sparse cladogenesis table, ijk merged with ikj)
-	calc_Cijk_terms_FWD!(p, u, uE)
-	term1_vec = p.p_TFs.term1_vec
-	term4_vec = p.p_TFs.term4_vec
-
-	# 2. Single flat pass over the sparse Qij table
-  calc_Qij_terms_FWD!(p, u)	
-  term2_vec = p.p_TFs.term2_vec
-	term3_vec = p.p_TFs.term3_vec
-
-	# 3. Pure contiguous vector update over the n states
-	# (now 100% safe and fast with @inbounds @simd)
-	@inbounds @simd for i in 1:n
-		# We need the extra minus in the front, 
-		# as our uppass timesteps are negative
-		du[i] = -(-(term1_vec[i] + term2_vec[i] + mu[i] + psi[i]) * u[i] + term3_vec[i] + term4_vec[i])
-	end
-end
-
-
-
-# Single flat pass over the 65,253 Cijk rows
-# (called by parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD)
-function calc_Cijk_terms_FWD!(p, u, uE)
-	# zero out the terms
-	fill!(p.p_TFs.term1_vec, 0.0)
-	fill!(p.p_TFs.term4_vec, 0.0)
-	@inbounds for Crow in eachindex(p.params.Cijk_rates)
-		i = p.p_indices.Carray_ivals[Crow]
-		j = p.p_indices.Carray_jvals[Crow]
-		k = p.p_indices.Carray_kvals[Crow]
-		# rate = p.params.Cijk_vals[Crow]
-		
-		# Outgoing cladogenetic loss rate for state i
-		p.p_TFs.term1_vec[i] += p.params.Cijk_rates[Crow]
-		
-		# Incoming cladogenetic flux into daughter states j and k
-		#r_ui = rate * u[i]
-		p.p_TFs.r_ui[1] = p.params.Cijk_rates[Crow] * u[i]
-		p.p_TFs.term4_vec[j] += p.p_TFs.r_ui[1] * uE[k]
-		p.p_TFs.term4_vec[k] += p.p_TFs.r_ui[1] * uE[j]
-	end
-	return nothing
-end
-
-
-function calc_Qij_terms_FWD!(p, u)
-    # Declaring variables
-    #term2_vec::Vector{Float64},
-    #term3_vec::Vector{Float64},
-    #Qivals::Vector{Int64},
-    #Qjvals::Vector{Int64},
-    #Qrates::Vector{Float64},
-    #u::Vector{Float64}
-    
-    Q_ivals = p.p_indices.Qarray_ivals
-    Q_jvals = p.p_indices.Qarray_jvals
-    Q_rates = p.params.Qij_vals
-    # zero out the terms
-    fill!(p.p_TFs.term2_vec, 0.0)
-    fill!(p.p_TFs.term3_vec, 0.0)
-		
-		# Don't simd
-    @inbounds for Qrow in eachindex(Q_rates)
-        i = Q_ivals[Qrow]
-        j = Q_jvals[Qrow]
-        q = Q_rates[Qrow]
-
-        # Outgoing anagenetic loss rate from state i
-        p.p_TFs.term2_vec[i] += q
-
-        # Incoming anagenetic flux from i -> j
-        p.p_TFs.term3_vec[j] += q * u[i]
-    end
-    return nothing
-end
-
-
-
-# 2023 version, with 2026 playing
-parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD = (du,u,p,t) -> begin
 
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
-
 	uE = p.sol_Es_v5(t)
 	terms = Vector{Float64}(undef, 4)
   @inbounds @simd for i in 1:n  # Really, you are going through ancestral states "j" here, 
   															# as you are moving fwd in time from j to i
 		terms .= 0.0
 
-		#2026 playing around
-		#terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=terms[1], term4=terms[4])
-		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], u, uE, p.p_TFs.Cj_sub_i[i], p.p_TFs.Ck_sub_i[i], term1=terms[1], term4=terms[4])
-		
+		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i]; term1=terms[1], term4=terms[4])
+	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
-		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
+		du[i] = -(terms[1] + terms[2] + mu[i])*u[i] + terms[3] + terms[4]
   end
 end
 
 
-parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
+parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print = (du,u,p,t) -> begin
 
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
 	uE = p.sol_Es_v5(t)
 	terms = Vector{Float64}(undef, 4)
   @inbounds @simd for i in 1:n  # Really, you are going through ancestral states "j" here, 
   															# as you are moving fwd in time from j to i
 		terms .= 0.0
 
-		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], u, uE, p.p_TFs.Cj_sub_i[i], p.p_TFs.Ck_sub_i[i], term1=terms[1], term4=terms[4])
+		terms[1], terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i[i], p.p_TFs.Cjik_rates_sub_j[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i]; term1=terms[1], term4=terms[4])
 	
 		terms[2], terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i[i], p.p_TFs.Qji_vals_sub_j[i], u, p.p_TFs.Qi_sub_j[i]; term2=terms[2], term3=terms[3])
 		
-		du[i] = -(terms[1] + terms[2] + mu[i] + psi[i])*u[i] + terms[3] + terms[4]
+		du[i] = -(terms[1] + terms[2] + mu[i])*u[i] + terms[3] + terms[4]
   end
   return du
-end # END parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print
+end
 
 
 # THIS ONE IS DIFFERENT, as i->j and j->i can have different probabilities
@@ -694,7 +586,9 @@ function sum_Qij_vals_inbounds_simd_FWD(Qij_vals_sub_i, Qji_vals_sub_j, tmp_u, Q
     return term2, term3
 end;
 
-# 2023 version
+
+
+
 # THIS ONE IS DIFFERENT, as Cjik starts from j, leads to i and k
 # XXX old: THIS ONE IS THE SAME FORMULA, JUST ADD IN "j" instead of "i" as the thing to iterate over
 # (even putting in i 
@@ -718,45 +612,6 @@ function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j,
 end;
 
 
-# 2026 attempt
-# THIS ONE IS DIFFERENT, as Cjik starts from j, leads to i and k
-# XXX old: THIS ONE IS THE SAME FORMULA, JUST ADD IN "j" instead of "i" as the thing to iterate over
-# (even putting in i <- unfinished comment from 2023)
-#function sum_Cijk_rates_Ds_inbounds_simd_FWD(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Cj_sub_i, Ck_sub_j, Ck_sub_i; term1=Float64(0.0), term4=Float64(0.0))
-
-function sum_Cijk_rates_Ds_inbounds_simd_FWD_2026(Cijk_rates_sub_i, Cjik_rates_sub_j, tmp_u, tmp_uE, Ci_sub_j, Ck_sub_j, Ci_sub_k, Cj_sub_k; term1=Float64(0.0), term4=Float64(0.0))
-		""" # Original:
-    @inbounds @simd for it=1:length(Cijk_rates_sub_i)
-    	term1 += Cijk_rates_sub_i[it]
-    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
-    end
-		"""
-    @inbounds @simd for it=1:length(Cijk_rates_sub_i)
-    	term1 += Cijk_rates_sub_i[it]
-    end
-
-		# For a given "j", "it" goes through all the hits
-    @inbounds @simd for it=1:length(Cjik_rates_sub_j)
-#    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
-    	#term4 += Cjik_rates_sub_j[it] * (tmp_u[Ci_sub_j[it]] * tmp_uE[Ck_sub_j[it]] + tmp_u[Ck_sub_j[it]] * tmp_uE[Ck_sub_j[it]])
-    	term4 += Cjik_rates_sub_j[it] * (tmp_u[Ci_sub_j[it]] * tmp_uE[Ck_sub_j[it]] + tmp_u[Ci_sub_k[it]] * tmp_uE[Cj_sub_k[it]])
-    	
-    	# Translation:
-    	# (see calling function)    	
-      end
-    return term1, term4
-end;
-
-# 2023 version
-"""
-function sum_Cijk_rates_Ds_inbounds_simd(Cijk_rates_sub_i, tmp_u, tmp_uE, Cj_sub_i, Ck_sub_i; term1=Float64(0.0), term4=Float64(0.0))
-    @inbounds @simd for it=1:length(Cijk_rates_sub_i)
-    	term1 += Cijk_rates_sub_i[it]
-    	term4 += Cijk_rates_sub_i[it] * (tmp_u[Ck_sub_i[it]] * tmp_uE[Cj_sub_i[it]] + tmp_u[Cj_sub_i[it]] * tmp_uE[Ck_sub_i[it]])
-    end
-    return term1, term4
-end;
-"""
 
 
 # Quick - WORKS, no ijk reordering, plus clado guess #4
@@ -766,7 +621,6 @@ calcDs_4states2E = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -789,7 +643,7 @@ calcDs_4states2E = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -816,7 +670,6 @@ calcDs_4states2F = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -839,7 +692,7 @@ calcDs_4states2F = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -867,7 +720,6 @@ calcDs_4states2G = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.params.mu_vals
-  psi = p.params.psi_vals
   Qij_vals = p.params.Qij_vals
   Cijk_vals = p.params.Cijk_vals
 	
@@ -890,7 +742,7 @@ calcDs_4states2G = (du,u,p,t) -> begin
 # Case 1: downpass
 #		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 # Uppass:
-		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 
 # Case 2: downpass
 #			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) + 	# case 2	
@@ -920,7 +772,6 @@ calcDs_4states3 = (du,u,p,t) -> begin
   # Possibly varying parameters
   n = p.n
   mu = p.mu_vals
-  psi = p.psi_vals
   Qij_vals = p.Qij_vals
   Cijk_vals = p.Cijk_vals
 	
@@ -941,7 +792,7 @@ calcDs_4states3 = (du,u,p,t) -> begin
 		# Calculation of "D" (likelihood of tip data)
 		#du[i] = -(sum(Cijk_vals[Carray_ivals .== i]) + sum(Qij_vals[Qarray_ivals .== i]) + mu[i])*u[i] +  # case 1: no event
 
-		du[i] = -(sum(Cijk_vals[Carray_jvals .== i]) + sum(Qij_vals[Qarray_jvals .== i]) + mu[i] + psi[i])*u[i] +  # case 1: no event
+		du[i] = -(sum(Cijk_vals[Carray_jvals .== i]) + sum(Qij_vals[Qarray_jvals .== i]) + mu[i])*u[i] +  # case 1: no event
 			(sum(Qij_vals[Qarray_ivals .== i] .* u[(Qarray_jvals[Qarray_ivals .== i])])) #+ 	# case 2	
 			#(sum(Cijk_vals[Carray_ivals .== i] .*                                               # case 34: change + eventual extinction
 			#	 (u[(Carray_kvals[Carray_ivals .== i])].*uE[Carray_jvals[Carray_ivals .== i]] 
@@ -1020,57 +871,10 @@ parameterized_ClaSSE_Ds_v12_simd_sums_2D_FWD = (du,u,p,t) -> begin
   															# as you are moving fwd in time from j to i
 		p.terms .= 0.0
 
-		p.terms[1], p.terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i_t[i], p.p_TFs.Cjik_rates_sub_j_t[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i], p.p_TFs.Ci_sub_k[i], p.p_TFs.Cj_sub_k[i]; term1=p.terms[1], term4=p.terms[4])
+		p.terms[1], p.terms[4] = sum_Cijk_rates_Ds_inbounds_simd_FWD(p.p_TFs.Cijk_rates_sub_i_t[i], p.p_TFs.Cjik_rates_sub_j_t[i], u, uE, p.p_TFs.Ci_sub_j[i], p.p_TFs.Ck_sub_j[i]; term1=p.terms[1], term4=p.terms[4])
 	
 		p.terms[2], p.terms[3] = sum_Qij_vals_inbounds_simd_FWD(p.p_TFs.Qij_vals_sub_i_t[i], p.p_TFs.Qji_vals_sub_j_t[i], u, p.p_TFs.Qi_sub_j[i]; term2=p.terms[2], term3=p.terms[3])
 		
-		# These formula are derived from the paper below.
-		# The way of setting it up I'm using is "highly evolved" (all the v5, v7,
-		# etc. are speed improvements; v12 was for changing-through-time 
-		# distances & rates etc.)
-		# 
-		# v7 realized that we could get a speedup by looping through the 
-		# Qmat table once for terms 2 & 3, and
-		# through the Cmat table once (I thought) for terms 1 & 4,
-		# rather than doing multiple loops.
-		# term4 was always the most complex, so I am going through it with 
-		# a fine-toothed comb
-		# 
-		# inbounds and simd are also Julia speedups
-		# 
-		# Freyman & Hohna 2018, SysBio, p. 7, eqn 6
-		# Case 1:
-		# term1 = sum(lambda_ijk over all j and k) (ie prob of 
-		#         character change at speciation; negative of this term 
-		#         is prob of no change)
-		# term2 - sum(Qij where i != j), ie prob of anagenetic change
-		#         (negative of this term is prob of no change)
-		# mu_vals = rate of extinction for state i
-		#         (negative of this term is prob of no extinction)
-		# u[i] = current value of D[i] (prob of tip tree+characters descending from
-		#        an instantaneous point on the tree when state at that point is i)
-		# 
-		# Case 2: 
-		# term3 = sum(Qij where i != j), ie prob of anagenetic change
-		#
-		# Case 3 & 4:
-		# term4 = 
-		# sum_over_all_k_j(
-		#   lambda_jik over all j and k (NOTE: *not* lambda_ijk)
-		#      * 
-		#   D_subNj(t), meaning u[j]
-		#      * 
-		#   E_subk(t), meaning uE[k]
-		#	)
-		#     +
-		# sum_over_all_k_j(
-		#   lambda_jki over all j and k (NOTE: *not* lambda_ijk nor lambda_jik)
-		#      * 
-		#   D_subNj(t), meaning u[j]
-		#      * 
-		#   E_subk(t), meaning uE[k]
-		#	)
-		# 
 		du[i] = -(p.terms[1] + p.terms[2] + p.params.mu_vals_t[i])*u[i] + p.terms[3] + p.terms[4]
   end
 end
@@ -1414,10 +1218,8 @@ function nodeOp_Cmat_uppass_v7!(res, current_nodeIndex, trdf, p_Ds_v7, solver_op
 		# BGB's "relative_probs_of_each_state_at_branch_bottom_below_node_UPPASS"
 		# Multiply by saved likelihood at the node to make very small (may avoid scaling issues)
 		u0 = probs_at_branch_bottom = res.uppass_probs_at_each_nodeIndex_branchBot[current_nodeIndex] .+ 0.0
-		#time_start = tree_height - trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]]
-		#time_end = tree_height - trdf.node_age[current_nodeIndex]
-		time_start = trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]]
-		time_end = trdf.node_age[current_nodeIndex]
+		time_start = tree_height - trdf.node_age[trdf.ancNodeIndex[current_nodeIndex]]
+		time_end = tree_height - trdf.node_age[current_nodeIndex]
 		tspan = [time_start, time_end]
 		
 		# Uses parameterized_ClaSSE_Ds_v7

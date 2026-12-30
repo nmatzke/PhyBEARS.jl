@@ -588,7 +588,7 @@ end;
 
 
 
-
+# 2023 version
 # THIS ONE IS DIFFERENT, as Cjik starts from j, leads to i and k
 # XXX old: THIS ONE IS THE SAME FORMULA, JUST ADD IN "j" instead of "i" as the thing to iterate over
 # (even putting in i 

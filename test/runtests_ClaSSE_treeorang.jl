@@ -54,7 +54,6 @@ DEC_R_result_total_LnLs1t = -10.538667
 DEC_R_result_sum_log_computed_likelihoods_at_each_node_x_lambda = -19.43301
 #######################################################
 
-nd = 3 # number of digits to round to
 
 tr = readTopology("(((chimp:1,human:1):1,gorilla:2):1,orang:3);")
 
@@ -113,12 +112,12 @@ res1t_rootstates_lnL = rootstates_lnL_condsurv_TRUE(res, tr, p_Ds_v5, "ROOT.OBS"
 Julia_total_lnLs1t = Julia_sum_lq + res1t_rootstates_lnL		# (ClaSSE)
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = DEC_R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=nd) == round(R_sum_lq_nodes; digits=nd)
+@test round(Julia_sum_lq_nodes; digits=4) == round(R_sum_lq_nodes; digits=4)
 
-#@test round(DEC_lnL, digits=nd) == round(bgb_lnL, digits=nd)
-@test round(DEC_R_result_branch_lnL, digits=nd) == round(Julia_sum_lq, digits=nd)
-@test round(DEC_R_result_total_LnLs1, digits=nd) == round(Julia_total_lnLs1, digits=nd)
-@test round(DEC_R_result_total_LnLs1t, digits=nd) == round(Julia_total_lnLs1t, digits=nd)
+#@test round(DEC_lnL, digits=4) == round(bgb_lnL, digits=4)
+@test round(DEC_R_result_branch_lnL, digits=4) == round(Julia_sum_lq, digits=4)
+@test round(DEC_R_result_total_LnLs1, digits=4) == round(Julia_total_lnLs1, digits=4)
+@test round(DEC_R_result_total_LnLs1t, digits=4) == round(Julia_total_lnLs1t, digits=4)
 
 (total_calctime_in_sec, iteration_number, Julia_sum_lq, rootstates_lnL, Julia_total_lnLs1, bgb_lnL) = iterative_downpass_nonparallel_ClaSSE_v6!(res; trdf=trdf, p_Ds_v5=p_Ds_v5, solver_options=inputs.solver_options, max_iterations=10^6, return_lnLs=true)
 
@@ -128,12 +127,12 @@ res1t_rootstates_lnL = rootstates_lnL_condsurv_TRUE(res, tr, p_Ds_v5, "ROOT.OBS"
 Julia_total_lnLs1t = Julia_sum_lq + res1t_rootstates_lnL		# (ClaSSE)
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = DEC_R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=nd) == round(R_sum_lq_nodes; digits=nd)
+@test round(Julia_sum_lq_nodes; digits=4) == round(R_sum_lq_nodes; digits=4)
 
-#@test round(DEC_lnL, digits=nd) == round(bgb_lnL, digits=nd)
-@test round(DEC_R_result_branch_lnL, digits=nd) == round(Julia_sum_lq, digits=nd)
-@test round(DEC_R_result_total_LnLs1, digits=nd) == round(Julia_total_lnLs1, digits=nd)
-@test round(DEC_R_result_total_LnLs1t, digits=nd) == round(Julia_total_lnLs1t, digits=nd)
+#@test round(DEC_lnL, digits=4) == round(bgb_lnL, digits=4)
+@test round(DEC_R_result_branch_lnL, digits=4) == round(Julia_sum_lq, digits=4)
+@test round(DEC_R_result_total_LnLs1, digits=4) == round(Julia_total_lnLs1, digits=4)
+@test round(DEC_R_result_total_LnLs1t, digits=4) == round(Julia_total_lnLs1t, digits=4)
 
 (total_calctime_in_sec, iteration_number, Julia_sum_lq, rootstates_lnL, Julia_total_lnLs1, bgb_lnL) = iterative_downpass_nonparallel_ClaSSE_v7!(res; trdf=trdf, p_Ds_v7=p_Ds_v5, solver_options=inputs.solver_options, max_iterations=10^6, return_lnLs=true)
 
@@ -143,12 +142,12 @@ res1t_rootstates_lnL = rootstates_lnL_condsurv_TRUE(res, tr, p_Ds_v5, "ROOT.OBS"
 Julia_total_lnLs1t = Julia_sum_lq + res1t_rootstates_lnL		# (ClaSSE)
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = DEC_R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=nd) == round(R_sum_lq_nodes; digits=nd)
+@test round(Julia_sum_lq_nodes; digits=4) == round(R_sum_lq_nodes; digits=4)
 
-#@test round(DEC_lnL, digits=nd) == round(bgb_lnL, digits=nd)
-@test round(DEC_R_result_branch_lnL, digits=nd) == round(Julia_sum_lq, digits=nd)
-@test round(DEC_R_result_total_LnLs1, digits=nd) == round(Julia_total_lnLs1, digits=nd)
-@test round(DEC_R_result_total_LnLs1t, digits=nd) == round(Julia_total_lnLs1t, digits=nd)
+#@test round(DEC_lnL, digits=4) == round(bgb_lnL, digits=4)
+@test round(DEC_R_result_branch_lnL, digits=4) == round(Julia_sum_lq, digits=4)
+@test round(DEC_R_result_total_LnLs1, digits=4) == round(Julia_total_lnLs1, digits=4)
+@test round(DEC_R_result_total_LnLs1t, digits=4) == round(Julia_total_lnLs1t, digits=4)
 
 
 
@@ -169,7 +168,7 @@ sum_likes_internal_branch_tops = sum(log.(sum.(res.likes_at_each_nodeIndex_branc
 Julia_sum_lq = Julia_sum_lq_old + sum_likes_internal_branch_tops
 
 # Does the total of the branch log-likelihoods (lq) match?
-@test round(DEC_R_result_branch_lnL; digits=nd) == round(Julia_sum_lq; digits=nd)
+@test round(DEC_R_result_branch_lnL; digits=4) == round(Julia_sum_lq; digits=4)
 
 # Add the root probabilities
 
@@ -209,10 +208,10 @@ Julia_total_lnLs1t = Julia_sum_lq + rootstates_lnL
 
 # Does the total lnL match R?
 # root=ROOT.OBS, root.p=NULL, condition.surv=FALSE
-@test round(DEC_R_result_total_LnLs1; digits=nd) == round(Julia_total_lnLs1; digits=nd)
+@test round(DEC_R_result_total_LnLs1; digits=4) == round(Julia_total_lnLs1; digits=4)
 
 # root=ROOT.OBS, root.p=NULL, condition.surv=TRUE
-@test round(DEC_R_result_total_LnLs1t; digits=nd) == round(Julia_total_lnLs1t; digits=nd)
+@test round(DEC_R_result_total_LnLs1t; digits=4) == round(Julia_total_lnLs1t; digits=4)
 
 # Does the total of branch likelihoods (lq) + node likelihoods match R?
 # 
@@ -225,7 +224,7 @@ sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop)))
 
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = DEC_R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=nd) == round(R_sum_lq_nodes; digits=nd)
+@test round(Julia_sum_lq_nodes; digits=4) == round(R_sum_lq_nodes; digits=4)
 
 
 

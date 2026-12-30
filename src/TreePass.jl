@@ -1732,53 +1732,6 @@ function branchOp_ClaSSE_Ds_v7(current_nodeIndex, res; u0, tspan, p_Ds_v7, solve
 	spawned_nodeIndex = current_nodeIndex
 	tmp_threadID = Threads.threadid()
 	
-	# 2026-12-29: before integrating revised parameterized_ClaSSE_Ds_v7_simd_sums,
-	# update p_Ds_v7.p_TFs.total_loss_vec via loop through Q and C
-	Q_i = p_Ds_v7.p_indices.Qarray_ivals
-	Q_rates = p_Ds_v7.params.Qij_vals
-	# re-set to 0.0
-	p_Ds_v7.p_TFs.total_loss_vec .= 0.0
-	# Start with the mu[i] and psi[i] terms 
-  mu = p_Ds_v7.params.mu_vals
-  psi = p_Ds_v7.params.psi_vals
-	@inbounds for i in eachindex(p_Ds_v7.p_TFs.total_loss_vec, mu, psi)
-		p_Ds_v7.p_TFs.total_loss_vec[i] += mu[i] + psi[i]
-	end
-	# Prob of no change from Qij (term2)
-	@inbounds for idx in eachindex(Q_i, Q_rates)
-		p_Ds_v7.p_TFs.total_loss_vec[Q_i[idx]] += Q_rates[idx]
-	end
-	
-	# Prob of no change from Cijk (term1)
-	C_i = p_Ds_v7.p_indices.Carray_ivals
-	C_rates = p_Ds_v7.params.Cijk_vals
-	@inbounds for idx in eachindex(C_i)
-		p_Ds_v7.p_TFs.total_loss_vec[C_i[idx]] += C_rates[idx]
-	end
-	
-	prob_Ds_v7 = DifferentialEquations.ODEProblem(parameterized_ClaSSE_Ds_v7_simd_sums, deepcopy(u0), deepcopy(tspan), p_Ds_v7)
-	
-	sol_Ds = solve(prob_Ds_v7, solver_options.solver, save_everystep=solver_options.save_everystep, saveat=solver_options.saveat, abstol=solver_options.abstol, reltol=solver_options.reltol)
-
-	return(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time)
-end
-
-
-
-
-
-# Calculate Ds down a branch
-#
-# Modifies branchOp to do Ds calculation down a branch
-#
-# This function can read from res, but writing to res is VERY BAD as 
-# it created conflicts apparently when there were more @spawns than cores
-# Do all the writing to res in the while() loop
-function branchOp_ClaSSE_Ds_v7OLD(current_nodeIndex, res; u0, tspan, p_Ds_v7, solver_options=solver_options)
-	calc_start_time = Dates.now()
-	spawned_nodeIndex = current_nodeIndex
-	tmp_threadID = Threads.threadid()
-	
 	# Example slow operation
 	#y = countloop(num_iterations, current_nodeIndex)
 # 	print("\n")
@@ -1819,7 +1772,6 @@ function branchOp_ClaSSE_Ds_v7OLD(current_nodeIndex, res; u0, tspan, p_Ds_v7, so
 	
 	return(tmp_threadID, sol_Ds, spawned_nodeIndex, calc_start_time)
 end
-
 
 
 

@@ -528,7 +528,7 @@ du = repeat([0.0], 2)
 
 # Individual calculations
 res1 = calcDs_4states2D_print(du,u,p,t)
-res2 = parameterized_ClaSSE_Ds_v7OLD_simd_sums_2D_FWD_print(du,u,p,t)
+res2 = parameterized_ClaSSE_Ds_v7_simd_sums_2D_FWD_print(du,u,p,t)
 
 @test all(res1 .== res2)
 
