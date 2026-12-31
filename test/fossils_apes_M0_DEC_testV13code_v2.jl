@@ -172,7 +172,20 @@ end
 # All ancestral states using existing uppass_ancstates_v7! on v13 downpass results
 R_order = sort(trdf, :Rnodenums).nodeIndex
 index_branchBots = [1, 8, 3, 4, 5, 6, 7]
-uppass_ancstates_v7!(res_anc_v13, trdf, p_Ds_v13, solver_options; use_Cijk_rates_t=false)
+
+
+include(expanduser("~/GitHub/PhyBEARS.jl/src/updown_v13.jl"))
+
+uppass_ancstates_v7!(res, trdf, p_Ds_v13, solver_options; use_Cijk_rates_t=false)
+uppass_ancstates_v7!(res, trdf, p_Ds_v13, solver_options; use_Cijk_rates_t=false)
+
+res_anc_v7 = deepcopy(res)
+
+uppass_ancstates_v13!(res, trdf, p_Ds_v13, solver_options; use_Cijk_rates_t=false)
+uppass_ancstates_v13!(res, trdf, p_Ds_v13, solver_options; use_Cijk_rates_t=false)
+
+res_anc_v13 = deepcopy(res)
+
 
 df1bot = bgb_ancstates_AT_branchBots_df
 df2bot = vfft(res_anc_v13.anc_estimates_at_each_nodeIndex_branchBot[R_order][index_branchBots])
