@@ -236,8 +236,6 @@ Psychotria_tree = readTopology("((((((((P_hawaiiensis_WaikamoiL1:0.9665748366,P_
 show(Psychotria_tree)
 
 
-include(expanduser("~/GitHub/PhyBEARS.jl/test/apes_SSE/fossils_apes_M0_DEC_v1.jl"))
-
 #######################################################
 # Improved unit testing, provides global TESTS_DF table
 # 2026-12-31
@@ -251,7 +249,9 @@ tol = 0.0001
 reset_tests_df!()
 
 @testset DataFrameTestSet "PhyBEARS Suite" begin
-    include(expanduser("~/GitHub/PhyBEARS.jl/test/runtests.jl"))
+	include(expanduser("~/GitHub/PhyBEARS.jl/test/apes_SSE/fossils_apes_M0_DEC_v1.jl"))
+	include(expanduser("~/GitHub/PhyBEARS.jl/test/runtests.jl"))
+	#include(expanduser("~/GitHub/PhyBEARS.jl/test/speedtests_Cyrtandra_wExtinction+J_v2speed.jl"))
 end
 
 # Inspect all results, or just failures/errors:
@@ -264,5 +264,4 @@ filter(r -> r.status in (:fail, :error), TESTS_DF)
 sort(dropmissing(TESTS_DF, :max_diff), :max_diff, rev=true)
 
 
-#include(expanduser("~/GitHub/PhyBEARS.jl/test/speedtests_Cyrtandra_wExtinction+J_v2speed.jl"))
 
