@@ -31,3 +31,13 @@ x["PhyBEARS"]
 2024-02-29:
 Test Summary: | Pass  Total     Time
 All tests     |  511    511  4m59.6s
+
+
+
+Acknowledgements
+
+Unit-testing utilities in PhyBEARS.jl were developed with assistance from Google Gemini (large language model, Google, December 2026).
+
+
+
+

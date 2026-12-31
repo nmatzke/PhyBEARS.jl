@@ -1,0 +1,16 @@
+Acknowledgements
+
+Unit-testing utilities in PhyBEARS.jl were developed with assistance from Google Gemini (large language model, Google, December 2026).
+
+
+
+The authors used Google Gemini (Google, December 2026) to assist with Julia code optimization and unit-testing scripts during the development of PhyBEARS.jl. All code and results were independently verified by the authors.
+
+@misc{google_gemini_2026,
+  author       = {{Google}},
+  title        = {Gemini},
+  year         = {2026},
+  month        = {December},
+  howpublished = {\url{https://google.com}},
+  note         = {Large language model}
+}
