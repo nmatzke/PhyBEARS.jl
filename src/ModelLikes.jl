@@ -19,6 +19,7 @@ using DifferentialEquations
 using Base.Threads  # <-- this is good for @spawn, Distributed.@spawn is BAD, it produces Futures that have to be scheduled etc]
 using Random					# for MersenneTwister()
 using Dates						# for e.g. DateTime, Dates.now()
+using Threads					# for Threads.maxthreadid()
 using PhyloBits
 using PhyloBits.TrUtils # for flat2() (similar to unlist), LETTERS, isnan2, and 
                         # pair_of_indices_to_single_index_column_first()
@@ -817,6 +818,10 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 
 	# Intermediate calculations for term1, term4 of ClaSSE Ds
 	uE_buff						    = Vector{Float64}(undef, n)
+	uE_buffs = [zeros(Float64, n) for _ in 1:Threads.maxthreadid()]
+	numNodes = dim(trdf)[1]
+	u0_buff						    = Vector{Float64}(undef, n)
+	u0_buffs = [zeros(Float64, n) for _ in 1:numNodes]
 	total_loss_vec    = Vector{Float64}(undef, n)
 	term1_vec         = Vector{Float64}(undef, n)
 	term2_vec         = Vector{Float64}(undef, n)
@@ -824,6 +829,7 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 	term4_vec         = Vector{Float64}(undef, n)
 	r_ui         = Vector{Float64}(undef, 1) # holder for u (Ds) * rate
 	uE_buff .= 0.0
+	u0_buff .= 0.0
 	total_loss_vec .= 0.0
 	term1_vec .= 0.0
 	term2_vec .= 0.0
@@ -891,8 +897,8 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 	
 	
 	# Inputs to the Es calculation
-	p_TFs = (Qi_eq_i=Qi_eq_i, Qj_eq_j=Qj_eq_j, Qi_eq_i_index=Qi_eq_i_index, Ci_eq_i=Ci_eq_i, Ci_eq_i_index=Ci_eq_i_index, Cj_eq_j=Cj_eq_j, Qi_sub_i=Qi_sub_i, Qj_sub_i=Qj_sub_i, Qi_sub_j=Qi_sub_j, Qij_vals_sub_i=Qij_vals_sub_i, Qij_vals_sub_i_t=Qij_vals_sub_i_t, Qji_vals_sub_j=Qji_vals_sub_j, Qji_vals_sub_j_t=Qji_vals_sub_j_t, Ci_sub_i=Ci_sub_i, Cj_sub_i=Cj_sub_i, Ck_sub_i=Ck_sub_i, Ci_sub_j=Ci_sub_j, Cj_sub_j=Cj_sub_j, Ck_sub_j=Ck_sub_j, Ci_sub_k=Ci_sub_k, Cj_sub_k=Cj_sub_k, Ck_sub_k=Ck_sub_k, Qij_singleNum_sub_i=Qij_singleNum_sub_i, Cij_singleNum_sub_i=Cij_singleNum_sub_i, Cik_singleNum_sub_i=Cik_singleNum_sub_i, Cijk_not_y_sub_i=Cijk_not_y_sub_i, Cijk_pair_sub_i=Cijk_pair_sub_i, Cijk_rates_sub_i=Cijk_rates_sub_i, Cijk_rates_sub_i_t=Cijk_rates_sub_i_t, Cjik_rates_sub_j=Cjik_rates_sub_j, Cjik_rates_sub_j_t=Cjik_rates_sub_j_t, Ckij_rates_sub_k=Ckij_rates_sub_k, Ckij_rates_sub_k_t=Ckij_rates_sub_k_t, uE_buff=uE_buff, total_loss_vec=total_loss_vec, term1_vec=term1_vec, term2_vec=term2_vec, term3_vec=term3_vec, term4_vec=term4_vec, r_ui=r_ui)
-	buff = (uE_buff=uE_buff, total_loss_vec=total_loss_vec, term1_vec=term1_vec, term2_vec=term2_vec, term3_vec=term3_vec, term4_vec=term4_vec, r_ui=r_ui)
+	p_TFs = (Qi_eq_i=Qi_eq_i, Qj_eq_j=Qj_eq_j, Qi_eq_i_index=Qi_eq_i_index, Ci_eq_i=Ci_eq_i, Ci_eq_i_index=Ci_eq_i_index, Cj_eq_j=Cj_eq_j, Qi_sub_i=Qi_sub_i, Qj_sub_i=Qj_sub_i, Qi_sub_j=Qi_sub_j, Qij_vals_sub_i=Qij_vals_sub_i, Qij_vals_sub_i_t=Qij_vals_sub_i_t, Qji_vals_sub_j=Qji_vals_sub_j, Qji_vals_sub_j_t=Qji_vals_sub_j_t, Ci_sub_i=Ci_sub_i, Cj_sub_i=Cj_sub_i, Ck_sub_i=Ck_sub_i, Ci_sub_j=Ci_sub_j, Cj_sub_j=Cj_sub_j, Ck_sub_j=Ck_sub_j, Ci_sub_k=Ci_sub_k, Cj_sub_k=Cj_sub_k, Ck_sub_k=Ck_sub_k, Qij_singleNum_sub_i=Qij_singleNum_sub_i, Cij_singleNum_sub_i=Cij_singleNum_sub_i, Cik_singleNum_sub_i=Cik_singleNum_sub_i, Cijk_not_y_sub_i=Cijk_not_y_sub_i, Cijk_pair_sub_i=Cijk_pair_sub_i, Cijk_rates_sub_i=Cijk_rates_sub_i, Cijk_rates_sub_i_t=Cijk_rates_sub_i_t, Cjik_rates_sub_j=Cjik_rates_sub_j, Cjik_rates_sub_j_t=Cjik_rates_sub_j_t, Ckij_rates_sub_k=Ckij_rates_sub_k, Ckij_rates_sub_k_t=Ckij_rates_sub_k_t, uE_buff=uE_buff, uE_buffs=uE_buffs, u0_buff=u0_buff, u0_buffs=u0_buffs, total_loss_vec=total_loss_vec, term1_vec=term1_vec, term2_vec=term2_vec, term3_vec=term3_vec, term4_vec=term4_vec, r_ui=r_ui)
+	buff = (uE_buff=uE_buff, uE_buffs=uE_buffs, u0_buff=u0_buff, u0_buffs=u0_buffs, total_loss_vec=total_loss_vec, term1_vec=term1_vec, term2_vec=term2_vec, term3_vec=term3_vec, term4_vec=term4_vec, r_ui=r_ui)
 	#p_orig = (n=n, params=params, p_indices=p_indices, buff=buff)
 	p_orig = (n=n, params=params, p_indices=p_indices)
 	p = p_orig
