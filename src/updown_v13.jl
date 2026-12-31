@@ -28,6 +28,7 @@ using LSODA
 using Sundials
 using LinearAlgebra
 using SpecialFunctions
+using Base.Threads
 
 print("...done.\n")
 
