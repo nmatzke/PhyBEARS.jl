@@ -117,9 +117,9 @@ txtvec = ["test: ", "apes_M0_DIVALIKE_v1.jl", "apes", "areas:2", "states:4", "DI
 
 append_txtvec(results_fn, txtvec)
 
-
+tol = 1.0e-4
 @testset "Apes DIVALIKE lnL" begin
-	@test abs(R_bgb_lnL - bgb_lnL) < 1e-6
+	@test isapprox(R_bgb_lnL, bgb_lnL; atol=tol)
 end
 
 

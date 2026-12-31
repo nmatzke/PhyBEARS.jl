@@ -17,7 +17,7 @@ using PhyBEARS.Parsers
 numthreads = Base.Threads.nthreads()
 num_processes = Distributed.nprocs()
 
-tol = 0.01
+#tol = 0.01
 
 """
 # Run with:
@@ -340,13 +340,13 @@ end
 	bd = bd_liks(tr, birthRate, deathRate)
 	
 	
-	@test isapprox(R_dev, bd.deviance; atol=tol)
-	@test isapprox(R_lnl_topology, bd.lnl_topology; atol=tol)
-	@test isapprox(R_lnl_numBirths, bd.lnl_numBirths; atol=tol)
-	@test isapprox(R_lnl_Births_above_root, bd.lnl_Births_above_root; atol=tol)
-	@test isapprox(R_lnl_numtips_wOneMinusDeathRate, bd.lnl_numtips_wOneMinusDeathRate; atol=tol)
-	@test isapprox(R_lnl_branching_times, bd.lnl_branching_times; atol=tol)
-	@test isapprox(R_lnL, bd.lnL; atol=tol)
+	@test check_approx(R_dev, bd.deviance; atol=tol)
+	@test check_approx(R_lnl_topology, bd.lnl_topology; atol=tol)
+	@test check_approx(R_lnl_numBirths, bd.lnl_numBirths; atol=tol)
+	@test check_approx(R_lnl_Births_above_root, bd.lnl_Births_above_root; atol=tol)
+	@test check_approx(R_lnl_numtips_wOneMinusDeathRate, bd.lnl_numtips_wOneMinusDeathRate; atol=tol)
+	@test check_approx(R_lnl_branching_times, bd.lnl_branching_times; atol=tol)
+	@test check_approx(R_lnL, bd.lnL; atol=tol)
 
 
 	# These numbers come from: bd_liks() in ClaSSE_mods_v2.R
@@ -363,13 +363,13 @@ end
 	deathRate=0.0
 	bd = bd_liks(tr, birthRate, deathRate)
 	
-	@test isapprox(R_dev, bd.deviance; atol=tol)
-	@test isapprox(R_lnl_topology, bd.lnl_topology; atol=tol)
-	@test isapprox(R_lnl_numBirths, bd.lnl_numBirths; atol=tol)
-	@test isapprox(R_lnl_Births_above_root, bd.lnl_Births_above_root; atol=tol)
-	@test isapprox(R_lnl_numtips_wOneMinusDeathRate, bd.lnl_numtips_wOneMinusDeathRate; atol=tol)
-	@test isapprox(R_lnl_branching_times, bd.lnl_branching_times; atol=tol)
-	@test isapprox(R_lnL, bd.lnL; atol=tol)
+	@test check_approx(R_dev, bd.deviance; atol=tol)
+	@test check_approx(R_lnl_topology, bd.lnl_topology; atol=tol)
+	@test check_approx(R_lnl_numBirths, bd.lnl_numBirths; atol=tol)
+	@test check_approx(R_lnl_Births_above_root, bd.lnl_Births_above_root; atol=tol)
+	@test check_approx(R_lnl_numtips_wOneMinusDeathRate, bd.lnl_numtips_wOneMinusDeathRate; atol=tol)
+	@test check_approx(R_lnl_branching_times, bd.lnl_branching_times; atol=tol)
+	@test check_approx(R_lnL, bd.lnL; atol=tol)
 
 
 	# These numbers come from: bd_liks() in ClaSSE_mods_v2.R
@@ -386,13 +386,13 @@ end
 	deathRate=0.999
 	bd = bd_liks(tr, birthRate, deathRate)
 	
-	@test isapprox(R_dev, bd.deviance; atol=tol)
-	@test isapprox(R_lnl_topology, bd.lnl_topology; atol=tol)
-	@test isapprox(R_lnl_numBirths, bd.lnl_numBirths; atol=tol)
-	@test isapprox(R_lnl_Births_above_root, bd.lnl_Births_above_root; atol=tol)
-	@test isapprox(R_lnl_numtips_wOneMinusDeathRate, bd.lnl_numtips_wOneMinusDeathRate; atol=tol)
-	@test isapprox(R_lnl_branching_times, bd.lnl_branching_times; atol=tol)
-	@test isapprox(R_lnL, bd.lnL; atol=tol)
+	@test check_approx(R_dev, bd.deviance; atol=tol)
+	@test check_approx(R_lnl_topology, bd.lnl_topology; atol=tol)
+	@test check_approx(R_lnl_numBirths, bd.lnl_numBirths; atol=tol)
+	@test check_approx(R_lnl_Births_above_root, bd.lnl_Births_above_root; atol=tol)
+	@test check_approx(R_lnl_numtips_wOneMinusDeathRate, bd.lnl_numtips_wOneMinusDeathRate; atol=tol)
+	@test check_approx(R_lnl_branching_times, bd.lnl_branching_times; atol=tol)
+	@test check_approx(R_lnL, bd.lnL; atol=tol)
 	#######################################################
 	# END: Test the birth-death likelihood calculation in bd_liks()
 	#######################################################
@@ -413,6 +413,7 @@ end
 	@test trdf[!, :node_age] == node_ages_in_prt
 end
 
+tmp=raw"""
 @testset "SSEs" begin
 	# parameterized_ClaSSE
 	# parameterized_ClaSSE_Es
@@ -420,15 +421,15 @@ end
 	# parameterized_ClaSSE_v5
 	# parameterized_ClaSSE_Es_v5
 	# parameterized_ClaSSE_Ds_v5
-
 end
+"""
 
 @testset "Parsers" begin
 	lgdata_fn = paste0([dd, "/data/Psychotria/Psychotria_geog.data"])
 	geog_df = Parsers.getranges_from_LagrangePHYLIP(lgdata_fn)
 end
 
-tmp=raw"""
+
 @testset "Checks against BioGeoBEARS models" begin
 	include(expanduser("~/GitHub/PhyBEARS.jl/test/apes_SSE/apes_M0_DEC_v1.jl"))
 	include(expanduser("~/GitHub/PhyBEARS.jl/test/apes_SSE/apes_M0_DEC+J_v1.jl"))
@@ -447,7 +448,6 @@ end
 	include(expanduser("~/GitHub/PhyBEARS.jl/test/bisse_ASR_v1.jl"))
 	include(expanduser("~/GitHub/PhyBEARS.jl/test/bisse_ASR+J_v1.jl"))
 	include(expanduser("~/GitHub/PhyBEARS.jl/test/bisse_ASR+Jv12_v1.jl"))
-
 end
 
 
@@ -460,9 +460,11 @@ end
 	include(expanduser("~/GitHub/PhyBEARS.jl/test/runtests_ClaSSE_tree_n7b_difftips_diffMus.jl"))
 	
 	# Positive deathrate, uses rootstates_lnL_condsurv_TRUE function
-	include(expanduser("~/GitHub/PhyBEARS.jl/test/runtests_ClaSSE_treeorang.jl"))
-	
+	include(expanduser("~/GitHub/PhyBEARS.jl/test/runtests_ClaSSE_treeorang.jl"))	
 end
+
+tmp=raw"""
+
 
 @testset "Checks against BioGeoBEARS models -- Psychotria (19 species, 16 states)" begin
 	# Psychotria tree

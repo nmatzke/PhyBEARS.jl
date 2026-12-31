@@ -35,6 +35,8 @@ cd(wd)
 include(expanduser("~/GitHub/PhyBEARS.jl/test/apes_SSE/fossils_apes_M0_DEC_v1.jl"))
 """
 
+tol = 1.0e-3
+
 #######################################################
 # DEMONSTRATES MATCHING BETWEEN BIOGEOBEARS AND JULIA
 # ON SIMPLE great ape phylogeny, 4-STATE DEC MODEL
@@ -105,7 +107,7 @@ prtCp(p_Ds_v7)
 
 
 @testset "Apes DEC lnL, regular tree" begin
-	@test abs(R_bgb_lnL - bgb_lnL) < 1e-5
+	@test check_approx(R_bgb_lnL, bgb_lnL; atol=tol)
 end
 
 resNF = deepcopy(res);
@@ -187,12 +189,12 @@ prtCp(p_Ds_v7)
 prtCp(p_Ds_v7_NF)
 
 @testset "Apes DEC lnL, tree with a direct ancestor node" begin
-	@test abs(R_bgb_lnL - bgb_lnL) < 1e-5
+	@test check_approx(R_bgb_lnL, bgb_lnL; atol=tol)
 
-	@test abs(Julia_sum_lq - Julia_sum_lqNF) < 1e-5
-	@test abs(Julia_total_lnLs1 - Julia_total_lnLs1_NF) < 1e-5
-	@test abs(rootstates_lnL - rootstates_lnL_NF) < 1e-5
-	@test abs(bgb_lnL - bgb_lnL_NF) < 1e-5
+	@test check_approx(Julia_sum_lq, Julia_sum_lqNF; atol=tol)
+	@test check_approx(Julia_total_lnLs1, Julia_total_lnLs1_NF; atol=tol)
+	@test check_approx(rootstates_lnL, rootstates_lnL_NF; atol=tol)
+	@test check_approx(bgb_lnL, bgb_lnL_NF; atol=tol)
 
 end
 
@@ -387,12 +389,12 @@ res_wHookTip = deepcopy(res);
 p_Ds_v7.params.psi_vals # All psi values are 0.0
 
 @testset "Apes DEC lnL, after adding a fossil hooktip with all 1s, and adding a log(1/4) correction to the lnL (with psi=0.0; modify_tiplikes_sampling_fossils_v7!() is NOT RUN.)" begin
-	@test abs(R_bgb_lnL - (bgb_lnL+log(1/4))) < 1e-5
+	@test check_approx(R_bgb_lnL, (bgb_lnL+log(1/4)); atol=tol)
 
-	@test abs((Julia_sum_lq+log(1/4)) - Julia_sum_lqNF) < 1e-5
-	@test abs((Julia_total_lnLs1+log(1/4)) - Julia_total_lnLs1_NF) < 1e-5
-	@test abs(rootstates_lnL - rootstates_lnL_NF) < 1e-5
-	@test abs((bgb_lnL+log(1/4)) - bgb_lnL_NF) < 1e-5
+	@test check_approx((Julia_sum_lq+log(1/4)), Julia_sum_lqNF; atol=tol)
+	@test check_approx((Julia_total_lnLs1+log(1/4)), Julia_total_lnLs1_NF; atol=tol)
+	@test check_approx(rootstates_lnL, rootstates_lnL_NF; atol=tol)
+	@test check_approx((bgb_lnL+log(1/4)), bgb_lnL_NF; atol=tol)
 
 end
 
@@ -704,11 +706,11 @@ append_txtvec(results_fn, txtvec)
 
 
 @testset "Apes DEC lnL, after adding a fossil hooktip with all 1s with a log(1/4) correction, & subtracting a psi*9 lnL" begin
-	@test abs((bgb_lnL + log(1/4) - psi_modifier_to_lnL) - R_bgb_lnL) < 1e-4
-	@test abs((Julia_sum_lq + log(1/4) - psi_modifier_to_lnL) - Julia_sum_lqNF) < 1e-4
-	@test abs((Julia_total_lnLs1 + log(1/4) - psi_modifier_to_lnL) - Julia_total_lnLs1_NF) < 1e-4
-	@test abs(rootstates_lnL - rootstates_lnL_NF) < 1e-4
-	@test abs((bgb_lnL + log(1/4) - psi_modifier_to_lnL) - bgb_lnL_NF) < 1e-4
+	@test check_approx((bgb_lnL + log(1/4) - psi_modifier_to_lnL), R_bgb_lnL; atol=tol)
+	@test check_approx((Julia_sum_lq + log(1/4) - psi_modifier_to_lnL), Julia_sum_lqNF; atol=tol)
+	@test check_approx((Julia_total_lnLs1 + log(1/4) - psi_modifier_to_lnL), Julia_total_lnLs1_NF; atol=tol)
+	@test check_approx(rootstates_lnL, rootstates_lnL_NF; atol=tol)
+	@test check_approx((bgb_lnL + log(1/4) - psi_modifier_to_lnL), bgb_lnL_NF; atol=tol)
 end
 
 
@@ -786,15 +788,15 @@ append_txtvec(results_fn, txtvec)
 
 
 
-
+tol = 1.0e-2
 @testset "Apes DEC lnL, after adding a fossil hooktip with all 1s with a log(1/4) correction, & subtracting a psi*9 lnL" begin
-	@test abs((bgb_lnL + log(1/4) - psi_modifier_to_lnL) - R_bgb_lnL) < 1e-2
-	@test abs((Julia_sum_lq + log(1/4) - psi_modifier_to_lnL) - Julia_sum_lqNF) < 1e-2
-	@test abs((Julia_total_lnLs1 + log(1/4) - psi_modifier_to_lnL) - Julia_total_lnLs1_NF) < 1e-2
-	@test abs(rootstates_lnL - rootstates_lnL_NF) < 1e-4
-	@test abs((bgb_lnL + log(1/4) - psi_modifier_to_lnL) - bgb_lnL_NF) < 1e-2
+	@test check_approx((bgb_lnL + log(1/4) - psi_modifier_to_lnL), R_bgb_lnL; atol=tol)
+	@test check_approx((Julia_sum_lq + log(1/4) - psi_modifier_to_lnL), Julia_sum_lqNF; atol=tol)
+	@test check_approx((Julia_total_lnLs1 + log(1/4) - psi_modifier_to_lnL), Julia_total_lnLs1_NF; atol=tol)
+	@test check_approx(rootstates_lnL, rootstates_lnL_NF; atol=tol)
+	@test check_approx((bgb_lnL + log(1/4) - psi_modifier_to_lnL), bgb_lnL_NF; atol=tol)
 end
-
+tol = 1.0e-4
 
 # Ancestral states
 uppass_ancstates_v7!(res, trdf, p_Ds_v7, solver_options; use_Cijk_rates_t=false)

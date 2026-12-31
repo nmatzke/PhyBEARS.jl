@@ -1,2 +1,5 @@
 [CPUSummary]
 hwloc = false
+
+[SciMLBase]
+PerformanceWarnings = false

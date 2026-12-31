@@ -113,9 +113,9 @@ txtvec = ["test: ", "apes_M0_DEC+J_v1.jl", "apes", "areas:2", "states:4", "DEC+J
 append_txtvec(results_fn, txtvec)
 
 
-
+tol = 1.0e-4
 @testset "Apes DEC+J lnL vs. BioGeoBEARS lnL" begin
-	@test abs(R_bgb_lnL - bgb_lnL) < 1e-4
+	@test isapprox(R_bgb_lnL, bgb_lnL; atol=tol)
 end
 
 

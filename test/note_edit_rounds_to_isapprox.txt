@@ -1,0 +1,25 @@
+BBedit find/replace to change e.g. 
+@test round(R_dev; digits=5) == round(bd.deviance; digits=5)
+...to...
+@test check_approx(R_dev, bd.deviance; atol=tol)
+
+
+# Click grep, then:
+@test round\(([^;]+);\s*digits=\d+\)\s*==\s*round\(([^;]+);\s*digits=\d+\)
+...to...
+@test check_approx(\1, \2; atol=tol)
+
+
+
+
+
+BBedit find/replace to change e.g. 
+@test abs(R_bgb_lnL - bgb_lnL) < 1e-5
+...to...
+@test check_approx(R_bgb_lnL, bgb_lnL; atol=tol)
+
+
+
+@test abs\((.+?)\s+-\s+(.+?)\)\s*<\s*[0-9.eE+-]+
+
+@test check_approx(\1, \2; atol=tol)

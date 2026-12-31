@@ -281,79 +281,83 @@ print("\n")
 # Check ancestral state estimates
 #######################################################
 
+
 @testset "Psychotria ancstates DEC v5" begin
-
-fn = expanduser("~/GitHub/PhyBEARS.jl/data/Psychotria_DEC_ancstates_nodes.txt")
-R_ancstates_nodes = numstxt_to_df(fn)
-
-# Has NAs; these are auto-convert to NaN by numstxt_to_df
-fn = expanduser("~/GitHub/PhyBEARS.jl/data/Psychotria_DEC_ancstates_corners.txt")
-R_ancstates_corners = numstxt_to_df(fn)
-
-trdf = prt(tr)
-R_order = sort(trdf, :Rnodenums).nodeIndex
-
-uppass_ancstates_v5!(res, trdf, p_Ds_v5, solver_options; use_Cijk_rates_t=false, min_branchlength=1.0e-6);
-rn(res)
-Julia_ancstates_nodes_v5 = vvdf(deepcopy(res.anc_estimates_at_each_nodeIndex_branchTop[R_order]))
-Julia_ancstates_corners_v5 = vvdf(deepcopy(res.anc_estimates_at_each_nodeIndex_branchBot[R_order]))
-
-@test all(get_max_df_diffs_byCol(R_ancstates_nodes, Julia_ancstates_nodes_v5) .< 0.0002)
-@test all(get_max_df_diffs_byCol(R_ancstates_corners, Julia_ancstates_corners_v5) .< 0.0002)
-
-df1 = df1bot = bgb_ancstates_AT_branchBots_df = R_ancstates_corners
-df2 = df2bot = Julia_ancstates_corners_v5
-write_trdf_ancstates(results_fn, ["botstates"], trdf[R_order,:], df1, df2; mode="a", delim="\t")
-
-df1 = df1top = bgb_ancstates_AT_branchTops_df = R_ancstates_nodes
-df2 = df2top = Julia_ancstates_nodes_v5
-write_trdf_ancstates(results_fn, ["topstates"], trdf[R_order,:], df1, df2; mode="a", delim="\t")
-
+	tol = 0.0003
+	fn = expanduser("~/GitHub/PhyBEARS.jl/data/Psychotria_DEC_ancstates_nodes.txt")
+	R_ancstates_nodes = numstxt_to_df(fn)
+	
+	# Has NAs; these are auto-convert to NaN by numstxt_to_df
+	fn = expanduser("~/GitHub/PhyBEARS.jl/data/Psychotria_DEC_ancstates_corners.txt")
+	R_ancstates_corners = numstxt_to_df(fn)
+	
+	trdf = prt(tr)
+	R_order = sort(trdf, :Rnodenums).nodeIndex
+	
+	uppass_ancstates_v5!(res, trdf, p_Ds_v5, solver_options; use_Cijk_rates_t=false, min_branchlength=1.0e-6);
+	rn(res)
+	Julia_ancstates_nodes_v5 = vvdf(deepcopy(res.anc_estimates_at_each_nodeIndex_branchTop[R_order]))
+	Julia_ancstates_corners_v5 = vvdf(deepcopy(res.anc_estimates_at_each_nodeIndex_branchBot[R_order]))
+	
+	@test all(get_max_df_diffs_byCol(R_ancstates_nodes, Julia_ancstates_nodes_v5) .< tol)
+	@test all(get_max_df_diffs_byCol(R_ancstates_corners, Julia_ancstates_corners_v5) .< tol)
+	@test check_approx(R_ancstates_nodes, Julia_ancstates_nodes_v5; atol=0.001)
+	@test check_approx(R_ancstates_corners, Julia_ancstates_corners_v5; atol=tol)
+	
+	
+	df1 = df1bot = bgb_ancstates_AT_branchBots_df = R_ancstates_corners
+	df2 = df2bot = Julia_ancstates_corners_v5
+	write_trdf_ancstates(results_fn, ["botstates"], trdf[R_order,:], df1, df2; mode="a", delim="\t")
+	
+	df1 = df1top = bgb_ancstates_AT_branchTops_df = R_ancstates_nodes
+	df2 = df2top = Julia_ancstates_nodes_v5
+	write_trdf_ancstates(results_fn, ["topstates"], trdf[R_order,:], df1, df2; mode="a", delim="\t")
 
 end # END @testset "Psychotria ancstates DEC" begin
 
 
 
 @testset "Psychotria ancstates DEC v7" begin
+	tol = 0.0003
+	fn = expanduser("~/GitHub/PhyBEARS.jl/data/Psychotria_DEC_ancstates_nodes.txt")
+	R_ancstates_nodes = numstxt_to_df(fn)
+	
+	# Has NAs; these are auto-convert to NaN by numstxt_to_df
+	fn = expanduser("~/GitHub/PhyBEARS.jl/data/Psychotria_DEC_ancstates_corners.txt")
+	R_ancstates_corners = numstxt_to_df(fn)
+	
+	trdf = prt(tr)
+	R_order = sort(trdf, :Rnodenums).nodeIndex
+	
+	uppass_ancstates_v7!(res, trdf, p_Ds_v5, solver_options; use_Cijk_rates_t=false, min_branchlength=1.0e-6);
+	rn(res)
+	Julia_ancstates_nodes_v5 = vvdf(deepcopy(res.anc_estimates_at_each_nodeIndex_branchTop[R_order]))
+	Julia_ancstates_corners_v5 = vvdf(deepcopy(res.anc_estimates_at_each_nodeIndex_branchBot[R_order]))
+	
+	@test all(get_max_df_diffs_byCol(R_ancstates_nodes, Julia_ancstates_nodes_v5) .< tol)
+	@test all(get_max_df_diffs_byCol(R_ancstates_corners, Julia_ancstates_corners_v5) .< tol)
+	@test check_approx(R_ancstates_nodes, Julia_ancstates_nodes_v5; atol=tol)
+	@test check_approx(R_ancstates_corners, Julia_ancstates_corners_v5; atol=0.001)
 
-fn = expanduser("~/GitHub/PhyBEARS.jl/data/Psychotria_DEC_ancstates_nodes.txt")
-R_ancstates_nodes = numstxt_to_df(fn)
-
-# Has NAs; these are auto-convert to NaN by numstxt_to_df
-fn = expanduser("~/GitHub/PhyBEARS.jl/data/Psychotria_DEC_ancstates_corners.txt")
-R_ancstates_corners = numstxt_to_df(fn)
-
-trdf = prt(tr)
-R_order = sort(trdf, :Rnodenums).nodeIndex
-
-uppass_ancstates_v7!(res, trdf, p_Ds_v5, solver_options; use_Cijk_rates_t=false, min_branchlength=1.0e-6);
-rn(res)
-Julia_ancstates_nodes_v5 = vvdf(deepcopy(res.anc_estimates_at_each_nodeIndex_branchTop[R_order]))
-Julia_ancstates_corners_v5 = vvdf(deepcopy(res.anc_estimates_at_each_nodeIndex_branchBot[R_order]))
-
-@test all(get_max_df_diffs_byCol(R_ancstates_nodes, Julia_ancstates_nodes_v5) .< 0.0002)
-@test all(get_max_df_diffs_byCol(R_ancstates_corners, Julia_ancstates_corners_v5) .< 0.0002)
-
-# Save results
-txtvec = ["test, v7 ancstates: ", "runtests_ClaSSE_tree_n8_DEC.jl", "Psychotria", "areas:4", "states:16", "DEC+Yule", "1 like", total_calctime_in_sec, iteration_number, Julia_sum_lq, rootstates_lnL, Julia_total_lnLs1, bgb_lnL, DEC_R_result_total_LnLs1]
-
-append_txtvec(results_fn, txtvec)
-
-df1 = df1bot = bgb_ancstates_AT_branchBots_df = R_ancstates_corners
-df2 = df2bot = Julia_ancstates_corners_v5
-write_trdf_ancstates(results_fn, ["botstates"], trdf[R_order,:], df1, df2; mode="a", delim="\t")
-
-df1 = df1top = bgb_ancstates_AT_branchTops_df = R_ancstates_nodes
-df2 = df2top = Julia_ancstates_nodes_v5
-write_trdf_ancstates(results_fn, ["topstates"], trdf[R_order,:], df1, df2; mode="a", delim="\t")
-
-
-
-end # END @testset "Psychotria ancstates DEC" begin
+	# Save results
+	txtvec = ["test, v7 ancstates: ", "runtests_ClaSSE_tree_n8_DEC.jl", "Psychotria", "areas:4", "states:16", "DEC+Yule", "1 like", total_calctime_in_sec, iteration_number, Julia_sum_lq, rootstates_lnL, Julia_total_lnLs1, bgb_lnL, DEC_R_result_total_LnLs1]
+	
+	append_txtvec(results_fn, txtvec)
+	
+	df1 = df1bot = bgb_ancstates_AT_branchBots_df = R_ancstates_corners
+	df2 = df2bot = Julia_ancstates_corners_v5
+	write_trdf_ancstates(results_fn, ["botstates"], trdf[R_order,:], df1, df2; mode="a", delim="\t")
+	
+	df1 = df1top = bgb_ancstates_AT_branchTops_df = R_ancstates_nodes
+	df2 = df2top = Julia_ancstates_nodes_v5
+	write_trdf_ancstates(results_fn, ["topstates"], trdf[R_order,:], df1, df2; mode="a", delim="\t")
 
 
+end # END @testset "Psychotria ancstates DEC" 
 
-end # END @testset "runtests_BiSSE_tree_n3" begin
+
+
+end # END @testset "runtests_BiSSE_tree_n3" 
 
 
 

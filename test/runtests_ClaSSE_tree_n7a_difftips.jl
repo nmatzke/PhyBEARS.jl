@@ -131,7 +131,7 @@ Julia_sum_lq = Julia_sum_lq_old + sum_likes_internal_branch_tops
 @testset "v5 check" begin
 
 # Does the total of the branch log-likelihoods (lq) match?
-@test round(R_result_branch_lnL; digits=4) == round(Julia_sum_lq; digits=4)
+@test check_approx(R_result_branch_lnL, Julia_sum_lq; atol=tol)
 
 # Add the root probabilities
 
@@ -169,10 +169,10 @@ Julia_total_lnLs1t = Julia_sum_lq + rootstates_lnL
 
 # Does the total lnL match R?
 # root=ROOT.OBS, root.p=NULL, condition.surv=FALSE
-@test round(R_result_total_LnLs1; digits=2) == round(Julia_total_lnLs1; digits=2)
+@test check_approx(R_result_total_LnLs1, Julia_total_lnLs1; atol=tol)
 
 # root=ROOT.OBS, root.p=NULL, condition.surv=TRUE
-@test round(R_result_total_LnLs1t; digits=4) == round(Julia_total_lnLs1t; digits=4)
+@test check_approx(R_result_total_LnLs1t, Julia_total_lnLs1t; atol=tol)
 
 # Does the total of branch likelihoods (lq) + node likelihoods match R?
 # 
@@ -185,7 +185,7 @@ sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop)))
 
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=3) == round(R_sum_lq_nodes; digits=3)
+@test check_approx(Julia_sum_lq_nodes, R_sum_lq_nodes; atol=tol)
 
 
 # The standard diversitree lnL calculation sums:
@@ -263,7 +263,7 @@ sum_likes_internal_branch_tops = sum(log.(sum.(res.likes_at_each_nodeIndex_branc
 Julia_sum_lq = Julia_sum_lq_old + sum_likes_internal_branch_tops
 
 # Does the total of the branch log-likelihoods (lq) match?
-@test round(R_result_branch_lnL; digits=3) == round(Julia_sum_lq; digits=3)
+@test check_approx(R_result_branch_lnL, Julia_sum_lq; atol=tol)
 
 # Add the root probabilities
 
@@ -301,10 +301,10 @@ Julia_total_lnLs1t = Julia_sum_lq + rootstates_lnL
 
 # Does the total lnL match R?
 # root=ROOT.OBS, root.p=NULL, condition.surv=FALSE
-@test round(R_result_total_LnLs1; digits=2) == round(Julia_total_lnLs1; digits=2)
+@test check_approx(R_result_total_LnLs1, Julia_total_lnLs1; atol=tol)
 
 # root=ROOT.OBS, root.p=NULL, condition.surv=TRUE
-@test round(R_result_total_LnLs1t; digits=3) == round(Julia_total_lnLs1t; digits=3)
+@test check_approx(R_result_total_LnLs1t, Julia_total_lnLs1t; atol=tol)
 
 # Does the total of branch likelihoods (lq) + node likelihoods match R?
 # 
@@ -317,7 +317,7 @@ sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop)))
 
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=3) == round(R_sum_lq_nodes; digits=3)
+@test check_approx(Julia_sum_lq_nodes, R_sum_lq_nodes; atol=tol)
 
 
 
@@ -493,14 +493,15 @@ rootstates_lnL = log(sum(root_stateprobs .* d_root))
 # The above all works out to [0,1] for the Yule model with q01=q02=0.0
 Julia_total_lnLs1t = Julia_sum_lq + rootstates_lnL
 
-@test (res_Gflow_v6a_e3[3] - R_result_branch_lnL) < 0.02
-#@test round(res_Gflow_v6a_e3[3]; digits=1) == round(R_result_branch_lnL; digits=1)
-@test round(res_Gflow_v6a_e3[5]; digits=1) == round(R_result_total_LnLs1; digits=1)
-@test round(Julia_total_lnLs1t; digits=1) == round(R_result_total_LnLs1t; digits=1)
+
+@test check_approx(res_Gflow_v6a_e3[3], R_result_branch_lnL; atol=0.02)
+@test check_approx(res_Gflow_v6a_e3[3], R_result_branch_lnL; atol=0.02)
+@test check_approx(res_Gflow_v6a_e3[5], R_result_total_LnLs1; atol=0.02)
+@test check_approx(Julia_total_lnLs1t, R_result_total_LnLs1t; atol=0.01)
 
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=2) == round(R_sum_lq_nodes; digits=2)
+@test check_approx(Julia_sum_lq_nodes, R_sum_lq_nodes; atol=0.01)
 
 
 # Tolerances = 1e-6
@@ -526,13 +527,13 @@ rootstates_lnL = log(sum(root_stateprobs .* d_root))
 # The above all works out to [0,1] for the Yule model with q01=q02=0.0
 Julia_total_lnLs1t = Julia_sum_lq + rootstates_lnL
 
-@test round(res_Gflow_v6a_e6[3]; digits=3) == round(R_result_branch_lnL; digits=3)
-@test round(res_Gflow_v6a_e6[5]; digits=3) == round(R_result_total_LnLs1; digits=3)
-@test round(Julia_total_lnLs1t; digits=4) == round(R_result_total_LnLs1t; digits=4)
+@test check_approx(res_Gflow_v6a_e6[3], R_result_branch_lnL; atol=tol)
+@test check_approx(res_Gflow_v6a_e6[5], R_result_total_LnLs1; atol=tol)
+@test check_approx(Julia_total_lnLs1t, R_result_total_LnLs1t; atol=tol)
 
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=3) == round(R_sum_lq_nodes; digits=3)
+@test check_approx(Julia_sum_lq_nodes, R_sum_lq_nodes; atol=tol)
 
 
 
@@ -560,15 +561,15 @@ rootstates_lnL = log(sum(root_stateprobs .* d_root))
 # The above all works out to [0,1] for the Yule model with q01=q02=0.0
 Julia_total_lnLs1t = Julia_sum_lq + rootstates_lnL
 
-@test round(res_Gflow_v6a_e12[3]; digits=4) == round(R_result_branch_lnL; digits=4)
-@test round(res_Gflow_v6a_e12[5]; digits=4) == round(R_result_total_LnLs1; digits=4)
-@test round(Julia_total_lnLs1t; digits=4) == round(R_result_total_LnLs1t; digits=4)
+@test check_approx(res_Gflow_v6a_e12[3], R_result_branch_lnL; atol=tol)
+@test check_approx(res_Gflow_v6a_e12[5], R_result_total_LnLs1; atol=tol)
+@test check_approx(Julia_total_lnLs1t, R_result_total_LnLs1t; atol=tol)
 
 
 
 Julia_sum_lq_nodes = sum(log.(sum.(res.likes_at_each_nodeIndex_branchTop))) + Julia_sum_lq
 R_sum_lq_nodes = R_result_sum_log_computed_likelihoods_at_each_node_x_lambda
-@test round(Julia_sum_lq_nodes; digits=3) == round(R_sum_lq_nodes; digits=3)
+@test check_approx(Julia_sum_lq_nodes, R_sum_lq_nodes; atol=tol)
 
 
 res_Gflow_v6a_e3
