@@ -231,9 +231,16 @@ function setup_MuSSE_biogeo(numstates=2, tr=readTopology("((chimp:1,human:1):1,g
 	Cijk_rates_sub_i = Vector{Vector{Float64}}(undef, n)
 	Cijk_rates_sub_i_t = Vector{Vector{Float64}}(undef, n)
 
+	# Preallocate vectors of vectors (length n)
 	Cjik_rates_sub_j = Vector{Vector{Float64}}(undef, n)
 	Cjik_rates_sub_j_t = Vector{Vector{Float64}}(undef, n)
 	
+	# AI suggests 2026-12-17
+	Ckij_rates_sub_k = Vector{Vector{Float64}}(undef, n)
+	Ckij_rates_sub_k_t = Vector{Vector{Float64}}(undef, n)
+	Ci_sub_k         = Vector{Vector{Int64}}(undef, n)
+	Cj_sub_k         = Vector{Vector{Int64}}(undef, n)
+	Ck_sub_k         = Vector{Vector{Int64}}(undef, n)
 
 
 	
@@ -282,6 +289,11 @@ function setup_MuSSE_biogeo(numstates=2, tr=readTopology("((chimp:1,human:1):1,g
 		Ci_sub_j[i] = Carray.Carray_ivals[Carray.Carray_jvals .== i]		# list of i's lists for anc==j
 		Cj_sub_j[i] = Carray.Carray_jvals[Carray.Carray_jvals .== i]		# list of j's lists for anc==j
 		Ck_sub_j[i] = Carray.Carray_kvals[Carray.Carray_jvals .== i]		# list of k's lists for anc==j
+		
+		# 2026-12-17 AI suggests
+    Ci_sub_k[i] = Carray.Carray_ivals[Carray.Carray_kvals .== i]      
+    Cj_sub_k[i] = Carray.Carray_jvals[Carray.Carray_kvals .== i]
+    Ck_sub_k[i] = Carray.Carray_kvals[Carray.Carray_kvals .== i]
 
 		Cijk_not_y_sub_i[i] = Carray.Carray_event_types[Carray.Carray_ivals .== i] .!= "y"	# gives true if not "y"
 		Cijk_pair_sub_i[i] = Carray.Carray_pair[Carray.Carray_ivals .== i]		# list of Cijk rates lists for anc==i
@@ -291,6 +303,10 @@ function setup_MuSSE_biogeo(numstates=2, tr=readTopology("((chimp:1,human:1):1,g
 		# uppass
 		Cjik_rates_sub_j[i] = Carray.Cijk_rates[Carray.Carray_jvals .== i]	# list of Cijk rates lists for anc==j
 		Cjik_rates_sub_j_t[i] = Carray.Cijk_rates[Carray.Carray_jvals .== i]	# list of Cijk rates lists for anc==j
+		Cjik_rates_sub_j[i] = Carray.Cijk_rates[Carray.Carray_jvals .== i]	# list of Cijk rates lists for anc==j
+		# 2026-12-17_AI suggests:
+		Ckij_rates_sub_k[i] = Carray.Cijk_rates[Carray.Carray_kvals .== i]
+		Ckij_rates_sub_k_t[i] = Carray.Cijk_rates[Carray.Carray_kvals .== i]
 
 	end
 
@@ -305,7 +321,7 @@ function setup_MuSSE_biogeo(numstates=2, tr=readTopology("((chimp:1,human:1):1,g
 	Cik_singleNum_sub_i = convert_is_js_to_single_index(Ci_sub_i, Ck_sub_i, n)
 
 
-	p_TFs = (Qi_eq_i=Qi_eq_i, Qj_eq_j=Qj_eq_j, Qi_eq_i_index=Qi_eq_i_index, Ci_eq_i=Ci_eq_i, Ci_eq_i_index=Ci_eq_i_index, Cj_eq_j=Cj_eq_j, Qi_sub_i=Qi_sub_i, Qj_sub_i=Qj_sub_i, Qi_sub_j=Qi_sub_j, Qij_vals_sub_i=Qij_vals_sub_i, Qij_vals_sub_i_t=Qij_vals_sub_i_t, Qji_vals_sub_j=Qji_vals_sub_j, Qji_vals_sub_j_t=Qji_vals_sub_j_t, Ci_sub_i=Ci_sub_i, Cj_sub_i=Cj_sub_i, Ck_sub_i=Ck_sub_i, Ci_sub_j=Ci_sub_j, Cj_sub_j=Cj_sub_j, Ck_sub_j=Ck_sub_j, Qij_singleNum_sub_i=Qij_singleNum_sub_i, Cij_singleNum_sub_i=Cij_singleNum_sub_i, Cik_singleNum_sub_i=Cik_singleNum_sub_i, Cijk_not_y_sub_i=Cijk_not_y_sub_i, Cijk_pair_sub_i=Cijk_pair_sub_i, Cijk_rates_sub_i=Cijk_rates_sub_i, Cijk_rates_sub_i_t=Cijk_rates_sub_i_t, Cjik_rates_sub_j=Cjik_rates_sub_j, Cjik_rates_sub_j_t=Cjik_rates_sub_j_t)
+	p_TFs = (Qi_eq_i=Qi_eq_i, Qj_eq_j=Qj_eq_j, Qi_eq_i_index=Qi_eq_i_index, Ci_eq_i=Ci_eq_i, Ci_eq_i_index=Ci_eq_i_index, Cj_eq_j=Cj_eq_j, Qi_sub_i=Qi_sub_i, Qj_sub_i=Qj_sub_i, Qi_sub_j=Qi_sub_j, Qij_vals_sub_i=Qij_vals_sub_i, Qij_vals_sub_i_t=Qij_vals_sub_i_t, Qji_vals_sub_j=Qji_vals_sub_j, Qji_vals_sub_j_t=Qji_vals_sub_j_t, Ci_sub_i=Ci_sub_i, Cj_sub_i=Cj_sub_i, Ck_sub_i=Ck_sub_i, Ci_sub_j=Ci_sub_j, Cj_sub_j=Cj_sub_j, Ck_sub_j=Ck_sub_j, Ci_sub_k=Ci_sub_k, Cj_sub_k=Cj_sub_k, Ck_sub_k=Ck_sub_k, Qij_singleNum_sub_i=Qij_singleNum_sub_i, Cij_singleNum_sub_i=Cij_singleNum_sub_i, Cik_singleNum_sub_i=Cik_singleNum_sub_i, Cijk_not_y_sub_i=Cijk_not_y_sub_i, Cijk_pair_sub_i=Cijk_pair_sub_i, Cijk_rates_sub_i=Cijk_rates_sub_i, Cijk_rates_sub_i_t=Cijk_rates_sub_i_t, Cjik_rates_sub_j=Cjik_rates_sub_j, Cjik_rates_sub_j_t=Cjik_rates_sub_j_t, Ckij_rates_sub_k=Ckij_rates_sub_k, Ckij_rates_sub_k_t=Ckij_rates_sub_k_t)
 
 	p_orig = (n=n, params=params, p_indices=p_indices)
 	p = p_orig
@@ -792,7 +808,29 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 
 	Cjik_rates_sub_j = Vector{Vector{Float64}}(undef, n)
 	Cjik_rates_sub_j_t = Vector{Vector{Float64}}(undef, n)
-	
+	# AI suggests 2026-12-17
+	Ckij_rates_sub_k = Vector{Vector{Float64}}(undef, n)
+	Ckij_rates_sub_k_t = Vector{Vector{Float64}}(undef, n)
+	Ci_sub_k         = Vector{Vector{Int64}}(undef, n)
+	Cj_sub_k         = Vector{Vector{Int64}}(undef, n)
+	Ck_sub_k         = Vector{Vector{Int64}}(undef, n)
+
+	# Intermediate calculations for term1, term4 of ClaSSE Ds
+	uE_buff						    = Vector{Float64}(undef, n)
+	total_loss_vec    = Vector{Float64}(undef, n)
+	term1_vec         = Vector{Float64}(undef, n)
+	term2_vec         = Vector{Float64}(undef, n)
+	term3_vec         = Vector{Float64}(undef, n)
+	term4_vec         = Vector{Float64}(undef, n)
+	r_ui         = Vector{Float64}(undef, 1) # holder for u (Ds) * rate
+	uE_buff .= 0.0
+	total_loss_vec .= 0.0
+	term1_vec .= 0.0
+	term2_vec .= 0.0
+	term3_vec .= 0.0
+	term4_vec .= 0.0
+	r_ui .= 0.0
+
 
 	# Set up the p_TFs & subs (where anc==i)
 	# The push! operation may get slow at huge n
@@ -821,6 +859,12 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 		Cj_sub_j[i] = Carray.Carray_jvals[Carray.Carray_jvals .== i]		# list of j's lists for anc==j
 		Ck_sub_j[i] = Carray.Carray_kvals[Carray.Carray_jvals .== i]		# list of k's lists for anc==j
 
+		# 2026-12-17 AI suggests
+    Ci_sub_k[i] = Carray.Carray_ivals[Carray.Carray_kvals .== i]      
+    Cj_sub_k[i] = Carray.Carray_jvals[Carray.Carray_kvals .== i]
+    Ck_sub_k[i] = Carray.Carray_kvals[Carray.Carray_kvals .== i]
+
+
 		Cijk_not_y_sub_i[i] = Carray.Carray_event_types[Carray.Carray_ivals .== i] .!= "y"	# gives true if not "y"
 		Cijk_pair_sub_i[i] = Carray.Carray_pair[Carray.Carray_ivals .== i]		# list of Cijk rates lists for anc==i
 		Cijk_rates_sub_i[i] = Carray.Cijk_rates[Carray.Carray_ivals .== i]	# list of Cijk rates lists for anc==i
@@ -829,6 +873,11 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 		# uppass
 		Cjik_rates_sub_j[i] = Carray.Cijk_rates[Carray.Carray_jvals .== i]	# list of Cijk rates lists for anc==i
 		Cjik_rates_sub_j_t[i] = Carray.Cijk_rates[Carray.Carray_jvals .== i]	# list of Cijk rates lists for anc==i
+
+		# 2026-12-17_AI suggests:
+		Ckij_rates_sub_k[i] = Carray.Cijk_rates[Carray.Carray_kvals .== i]
+		Ckij_rates_sub_k_t[i] = Carray.Cijk_rates[Carray.Carray_kvals .== i]
+
 
 	end
 
@@ -842,7 +891,9 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 	
 	
 	# Inputs to the Es calculation
-	p_TFs = (Qi_eq_i=Qi_eq_i, Qj_eq_j=Qj_eq_j, Qi_eq_i_index=Qi_eq_i_index, Ci_eq_i=Ci_eq_i, Ci_eq_i_index=Ci_eq_i_index, Cj_eq_j=Cj_eq_j, Qi_sub_i=Qi_sub_i, Qj_sub_i=Qj_sub_i, Qi_sub_j=Qi_sub_j, Qij_vals_sub_i=Qij_vals_sub_i, Qij_vals_sub_i_t=Qij_vals_sub_i_t, Qji_vals_sub_j=Qji_vals_sub_j, Qji_vals_sub_j_t=Qji_vals_sub_j_t, Ci_sub_i=Ci_sub_i, Cj_sub_i=Cj_sub_i, Ck_sub_i=Ck_sub_i, Ci_sub_j=Ci_sub_j, Cj_sub_j=Cj_sub_j, Ck_sub_j=Ck_sub_j, Qij_singleNum_sub_i=Qij_singleNum_sub_i, Cij_singleNum_sub_i=Cij_singleNum_sub_i, Cik_singleNum_sub_i=Cik_singleNum_sub_i, Cijk_not_y_sub_i=Cijk_not_y_sub_i, Cijk_pair_sub_i=Cijk_pair_sub_i, Cijk_rates_sub_i=Cijk_rates_sub_i, Cijk_rates_sub_i_t=Cijk_rates_sub_i_t, Cjik_rates_sub_j=Cjik_rates_sub_j, Cjik_rates_sub_j_t=Cjik_rates_sub_j_t)
+	p_TFs = (Qi_eq_i=Qi_eq_i, Qj_eq_j=Qj_eq_j, Qi_eq_i_index=Qi_eq_i_index, Ci_eq_i=Ci_eq_i, Ci_eq_i_index=Ci_eq_i_index, Cj_eq_j=Cj_eq_j, Qi_sub_i=Qi_sub_i, Qj_sub_i=Qj_sub_i, Qi_sub_j=Qi_sub_j, Qij_vals_sub_i=Qij_vals_sub_i, Qij_vals_sub_i_t=Qij_vals_sub_i_t, Qji_vals_sub_j=Qji_vals_sub_j, Qji_vals_sub_j_t=Qji_vals_sub_j_t, Ci_sub_i=Ci_sub_i, Cj_sub_i=Cj_sub_i, Ck_sub_i=Ck_sub_i, Ci_sub_j=Ci_sub_j, Cj_sub_j=Cj_sub_j, Ck_sub_j=Ck_sub_j, Ci_sub_k=Ci_sub_k, Cj_sub_k=Cj_sub_k, Ck_sub_k=Ck_sub_k, Qij_singleNum_sub_i=Qij_singleNum_sub_i, Cij_singleNum_sub_i=Cij_singleNum_sub_i, Cik_singleNum_sub_i=Cik_singleNum_sub_i, Cijk_not_y_sub_i=Cijk_not_y_sub_i, Cijk_pair_sub_i=Cijk_pair_sub_i, Cijk_rates_sub_i=Cijk_rates_sub_i, Cijk_rates_sub_i_t=Cijk_rates_sub_i_t, Cjik_rates_sub_j=Cjik_rates_sub_j, Cjik_rates_sub_j_t=Cjik_rates_sub_j_t, Ckij_rates_sub_k=Ckij_rates_sub_k, Ckij_rates_sub_k_t=Ckij_rates_sub_k_t, uE_buff=uE_buff, total_loss_vec=total_loss_vec, term1_vec=term1_vec, term2_vec=term2_vec, term3_vec=term3_vec, term4_vec=term4_vec, r_ui=r_ui)
+	buff = (uE_buff=uE_buff, total_loss_vec=total_loss_vec, term1_vec=term1_vec, term2_vec=term2_vec, term3_vec=term3_vec, term4_vec=term4_vec, r_ui=r_ui)
+	#p_orig = (n=n, params=params, p_indices=p_indices, buff=buff)
 	p_orig = (n=n, params=params, p_indices=p_indices)
 	p = p_orig
 	
@@ -950,7 +1001,7 @@ function setup_DEC_SSE2(numareas=2, tr=readTopology("((chimp:1,human:1):1,gorill
 	terms = repeat([0.0], 4)
 	
 	#p_Ds_v5 = (n=n, params=params, p_indices=p_indices, p_TFs=p_TFs, prob=prob_Es_v5, sol_Es_v5=sol_Es_v5, uE=uE)
-	p_Ds_v5 = (n=n, params=params, p_indices=p_indices, p_TFs=p_TFs, uE=uE, terms=terms)
+	p_Ds_v5 = (n=n, params=params, p_indices=p_indices, p_TFs=p_TFs, buff=buff, uE=uE, terms=terms)
 	
 	
 	
